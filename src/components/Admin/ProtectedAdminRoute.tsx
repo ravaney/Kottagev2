@@ -1,8 +1,6 @@
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
 import { Box, CircularProgress, Typography, Paper } from '@mui/material';
 import { useUserClaims, useRoleChecker } from '../../hooks/useUserClaims';
-import { Colors } from '../constants';
 import AdminLogin from './AdminLogin';
 
 interface ProtectedAdminRouteProps {
@@ -12,7 +10,6 @@ interface ProtectedAdminRouteProps {
 export default function ProtectedAdminRoute({ children }: ProtectedAdminRouteProps) {
   const { user, claims, loading } = useUserClaims();
   const roleChecker = useRoleChecker();
-  const location = useLocation();
 
   // Show loading spinner while checking authentication
   if (loading) {
@@ -22,10 +19,10 @@ export default function ProtectedAdminRoute({ children }: ProtectedAdminRoutePro
         alignItems="center"
         justifyContent="center"
         minHeight="100vh"
-        sx={{ backgroundColor: '#f5f5f5' }}
+        sx={{ backgroundColor: 'background.default' }}
       >
         <Paper sx={{ p: 4, textAlign: 'center' }}>
-          <CircularProgress size={40} sx={{ color: Colors.cerulean, mb: 2 }} />
+          <CircularProgress size={40} sx={{ color: 'primary.main', mb: 2 }} />
           <Typography variant="body1" color="text.secondary">
             Loading admin portal...
           </Typography>
@@ -47,10 +44,10 @@ export default function ProtectedAdminRoute({ children }: ProtectedAdminRoutePro
         alignItems="center"
         justifyContent="center"
         minHeight="100vh"
-        sx={{ backgroundColor: '#f5f5f5' }}
+        sx={{ backgroundColor: 'background.default' }}
       >
         <Paper sx={{ p: 4, textAlign: 'center' }}>
-          <CircularProgress size={40} sx={{ color: Colors.cerulean, mb: 2 }} />
+          <CircularProgress size={40} sx={{ color: 'primary.main', mb: 2 }} />
           <Typography variant="body1" color="text.secondary">
             Verifying administrator credentials...
           </Typography>

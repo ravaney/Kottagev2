@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Dialog,
-  DialogContent,
   MenuItem,
   Stack,
   TextField,
@@ -16,9 +15,10 @@ import {
   EventRecord,
   getEventClosedActionMessage,
   getEventPrimaryImage,
-  getEventTicketTierPriceLabel,
   isEventClosedForGuestActions,
 } from '../../hooks/eventHooks';
+import type { EventTicketTier } from '../../hooks/eventHooks';
+import { isMockApiEnabled } from '../../mockApi/config';
 
 interface BuyTicketsDialogProps {
   event: EventRecord;
@@ -33,6 +33,10 @@ export default function BuyTicketsDialog({
 }: BuyTicketsDialogProps) {
   const { firebaseUser, appUser } = useAuth();
   const { saveTicketOrder } = useEventWallet();
+  const demoMode = isMockApiEnabled();
+  const [reserving, setReserving] = React.useState(false);
+  const reserveLock = React.useRef(false);
+  const formatPrice = (tier: EventTicketTier) => tier.price === 0 && /free/i.test(tier.name) ? 'Free' : event.currency && tier.price > 0 ? new Intl.NumberFormat('en-JM', { style: 'currency', currency: event.currency, currencyDisplay: 'code' }).format(tier.price) : 'Price to be confirmed';
   const defaultTierId = event.ticketTiers[0]?.id || '';
   const [selectedTierId, setSelectedTierId] = React.useState(defaultTierId);
   const [quantity, setQuantity] = React.useState(1);
@@ -75,18 +79,20 @@ export default function BuyTicketsDialog({
   const heroImage = getEventPrimaryImage(event);
 
   const priceLabel = selectedTier
-    ? getEventTicketTierPriceLabel(selectedTier)
+    ? formatPrice(selectedTier)
     : 'Price unavailable';
 
   const totalLabel = selectedTier
     ? selectedTier.price > 0
-      ? `$${total}`
-      : getEventTicketTierPriceLabel(selectedTier) === 'Free'
+      ? event.currency ? new Intl.NumberFormat('en-JM', { style: 'currency', currency: event.currency, currencyDisplay: 'code' }).format(total) : 'Price to be confirmed'
+      : formatPrice(selectedTier) === 'Free'
         ? 'Free'
         : 'To be confirmed'
     : 'To be confirmed';
 
   const handleReserve = async () => {
+    if (reserveLock.current || confirmationCode) return;
+    if (!demoMode) { setErrorMessage('Online reservations are not available for this event yet. Please use the organizer ticket link for admission.'); return; }
     if (eventActionsClosed) {
       setErrorMessage(eventClosedMessage);
       return;
@@ -100,6 +106,8 @@ export default function BuyTicketsDialog({
       setErrorMessage('Sign in to save ticket reservations to your account.');
       return;
     }
+    if (quantity < 1 || quantity > selectedTier.remaining) { setErrorMessage('The requested quantity is no longer available.'); return; }
+    reserveLock.current = true; setReserving(true);
 
     const confirmation = `EV-${Math.random()
       .toString(36)
@@ -126,6 +134,8 @@ export default function BuyTicketsDialog({
     } catch (error) {
       console.error('Unable to save ticket reservation', error);
       setErrorMessage('We could not save this reservation right now.');
+    } finally {
+      reserveLock.current = false; setReserving(false);
     }
   };
 
@@ -313,7 +323,7 @@ export default function BuyTicketsDialog({
                   sx={{ mt: 1, fontSize: '0.95rem', fontWeight: 600 }}
                 >
                   {event.ticketTiers[0]
-                    ? getEventTicketTierPriceLabel(event.ticketTiers[0])
+                    ? formatPrice(event.ticketTiers[0])
                     : 'Unavailable'}
                 </Typography>
               </Box>
@@ -402,6 +412,7 @@ export default function BuyTicketsDialog({
               </Alert>
             ) : null}
 
+            <Alert severity="info" sx={{ mb: 2 }}>{demoMode ? 'Demo reservation only. No payment is taken and this is not a valid admission ticket.' : 'Online booking is not available here yet. Use the organizer ticket link for admission and final pricing.'}</Alert>
             {eventActionsClosed ? (
               <Alert severity="warning" sx={{ mb: 2, borderRadius: 3 }}>
                 {eventClosedMessage}
@@ -556,7 +567,7 @@ export default function BuyTicketsDialog({
               >
                 {event.ticketTiers.map(tier => (
                   <MenuItem key={tier.id} value={tier.id}>
-                    {tier.name} — {getEventTicketTierPriceLabel(tier)}
+                    {tier.name} — {formatPrice(tier)}
                   </MenuItem>
                 ))}
               </TextField>
@@ -719,7 +730,7 @@ export default function BuyTicketsDialog({
                 variant="contained"
                 onClick={handleReserve}
                 disabled={
-                  eventActionsClosed ||
+                  reserving || !!confirmationCode || !demoMode || eventActionsClosed ||
                   !selectedTier ||
                   !guestName.trim() ||
                   !guestEmail.trim() ||
@@ -739,7 +750,7 @@ export default function BuyTicketsDialog({
                   },
                 }}
               >
-                {confirmationCode ? 'Reserved' : 'Continue to checkout'}
+                {reserving ? 'Reserving...' : confirmationCode ? 'Demo reservation saved' : demoMode ? 'Reserve demo ticket' : 'Online reservations unavailable'}
               </Button>
             </Stack>
           </Box>

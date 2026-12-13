@@ -1,10 +1,11 @@
 import React from 'react';
-import { Box, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 import AdminSectionHeader from './AdminSectionHeader';
+import { AdminEmptyState, adminWorkspaceSx } from './AdminPrimitives';
 
 export default function AdminSettings() {
-  return <Box sx={{ p: 3 }}>
+  return <Box sx={adminWorkspaceSx}>
     <AdminSectionHeader title="Settings" description="Manage platform configuration and preferences." eyebrow="ADMINISTRATION / SETTINGS" icon="settings" />
-    <Typography color="text.secondary">Settings (Coming Soon)</Typography>
+    <AdminEmptyState title="Settings are coming soon" />
   </Box>;
 }

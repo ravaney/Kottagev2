@@ -1,0 +1,278 @@
+.vr-page {
+  --vr-ink: #102b3b;
+  --vr-muted: #526875;
+  --vr-line: #dde9ea;
+  --vr-teal: #007c99;
+  min-height: calc(100dvh - 140px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 18px 64px;
+  background: transparent;
+  color: var(--vr-ink);
+}
+
+.vr-card {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px 24px 28px;
+  border: 1px solid var(--vr-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 40px #102c3c14;
+}
+
+.vr-card-empty {
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.vr-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #eaf6f7;
+  color: var(--vr-teal);
+}
+
+.vr-empty-icon .MuiSvgIcon-root {
+  font-size: 26px;
+}
+
+.vr-card-empty h1 {
+  margin: 6px 0 0;
+  font:
+    600 clamp(22px, 2.6vw, 28px) / 1.2 'Baskervville',
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+
+.vr-card-empty p {
+  max-width: 44ch;
+  margin: 0 0 8px;
+  color: var(--vr-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.vr-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--vr-line);
+}
+
+.vr-eyebrow {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vr-teal);
+}
+
+.vr-head h1 {
+  margin: 6px 0 4px;
+  font:
+    600 clamp(22px, 2.6vw, 28px) / 1.2 'Baskerville',
+    'Baskervville',
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+
+.vr-head p {
+  margin: 0;
+  color: var(--vr-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.vr-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin: 0;
+}
+
+.vr-facts dt {
+  margin: 0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vr-muted);
+}
+
+.vr-facts dd {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.vr-terms {
+  list-style: none;
+  margin: 0;
+  padding: 12px 0 0;
+  display: grid;
+  gap: 3px;
+  border-top: 1px dashed var(--vr-line);
+}
+
+.vr-terms li {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--vr-muted);
+}
+
+.vr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--vr-line);
+  border-radius: 12px;
+  background: #f7fcfc;
+}
+
+.vr-panel-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #e6f4f6;
+  color: var(--vr-teal);
+}
+
+.vr-panel h2 {
+  margin: 0;
+  font:
+    600 18px/1.25 'League Spartan',
+    'Inter',
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.vr-panel p {
+  margin: 0;
+  color: var(--vr-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.vr-status.MuiChip-root {
+  height: 26px;
+  border-radius: 999px;
+  background: #e6f4f6;
+  color: #0b6070;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.vr-status .MuiChip-icon {
+  color: #0b6070;
+  font-size: 15px;
+}
+
+.vr-primary.MuiButton-root,
+.vr-secondary.MuiButton-root {
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  text-transform: none;
+  padding: 9px 20px;
+  box-shadow: none;
+}
+
+.vr-primary.MuiButton-root {
+  background: var(--vr-teal);
+  color: #fff;
+}
+
+.vr-primary.MuiButton-root:hover {
+  background: #00677f;
+  box-shadow: none;
+}
+
+.vr-secondary.MuiButton-root {
+  border: 1px solid var(--vr-line);
+  color: var(--vr-ink);
+}
+
+.vr-secondary.MuiButton-root:hover {
+  border-color: var(--vr-teal);
+  background: #f2fafa;
+}
+
+.vr-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #d9ece0;
+  background: #f2fbf5;
+}
+
+.vr-result .MuiSvgIcon-root {
+  font-size: 28px;
+}
+
+.vr-result h2 {
+  margin: 0;
+  font:
+    600 17px/1.25 'League Spartan',
+    'Inter',
+    sans-serif;
+}
+
+.vr-result p {
+  margin: 0;
+  color: var(--vr-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.vr-result[data-tone='used'] {
+  border-color: #e3e8e8;
+  background: #f6f7f5;
+}
+
+.vr-result[data-tone='used'] .MuiSvgIcon-root {
+  color: #7d8b8b;
+}
+
+.vr-result[data-tone='expired'] {
+  border-color: #efdcd3;
+  background: #fdf5f1;
+}
+
+.vr-result[data-tone='expired'] .MuiSvgIcon-root {
+  color: #a5583a;
+}
+
+.vr-result[data-tone='success'] .MuiSvgIcon-root {
+  color: #1f7a4d;
+}
+
+@media (max-width: 560px) {
+  .vr-page {
+    padding: 24px 12px 48px;
+  }
+  .vr-card {
+    padding: 20px 18px 22px;
+  }
+  .vr-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

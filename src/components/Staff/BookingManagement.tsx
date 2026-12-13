@@ -1,4 +1,4 @@
-import { AdminPageHeader, StaffPortalOnly } from '../Admin/AdminHeaderContext';
+import { AdminPageWorkspace, AdminPageHeader, StaffPortalOnly } from '../Admin/AdminHeaderContext';
 import React, { useState } from 'react';
 import {
   Box,
@@ -433,7 +433,7 @@ export default function BookingManagement() {
       </AppBar></StaffPortalOnly>
 
       {/* Page Content */}
-      <Box sx={{ p: 3, flexGrow: 1, backgroundColor: '#f5f5f5' }}>
+      <AdminPageWorkspace sx={{ p: 3, flexGrow: 1, backgroundColor: '#f5f5f5' }}>
         {/* Page Header */}
         <AdminPageHeader title="Booking Management & Analysis" description="Monitor, manage, and analyze all bookings. Handle payment issues, modifications, and suspicious activities." eyebrow="STAFF OPERATIONS / BOOKINGS" icon="bookings" actions={<IconButton color="inherit" size="small">
             <NotificationsIcon />
@@ -835,7 +835,7 @@ export default function BookingManagement() {
             </Box>
           )}
         </Paper>
-      </Box>
+      </AdminPageWorkspace>
 
       {/* Booking Details Dialog */}
       <Dialog 

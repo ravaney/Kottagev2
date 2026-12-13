@@ -7,6 +7,10 @@
     "title": "Search Stays | Blue Kottage",
     "description": "Search Jamaica stays by destination, travel dates, guest count, and travel style."
   },
+  "/collection": {
+    "title": "Blu Kottage Collection | Our properties. Your island escape.",
+    "description": "Discover the Blu Kottage Collection: properties exclusively owned and operated by Blu Kottage."
+  },
   "/explore": {
     "title": "Explore Jamaica | Blue Kottage",
     "description": "Explore Jamaica through coastlines, mountains, city weekends, and slower remote-work escapes."
@@ -20,11 +24,11 @@
     "description": "Browse Nomad Verified stays in Jamaica with workspace details, coworking access, and fast Wi-Fi."
   },
   "/Events": {
-    "title": "Upcoming Events in Jamaica | Blue Kottage",
-    "description": "Find upcoming Jamaica festivals, nightlife, retreats, and cultural events before you book the stay."
+    "title": "Events in Jamaica | Blu Kottage",
+    "description": "Discover Jamaica beyond your stay. Find concerts, parties, food festivals, wellness experiences, and cultural events across the island."
   },
   "/events": {
-    "title": "Upcoming Events in Jamaica | Blue Kottage",
-    "description": "Find upcoming Jamaica festivals, nightlife, retreats, and cultural events before you book the stay."
+    "title": "Events in Jamaica | Blu Kottage",
+    "description": "Discover Jamaica beyond your stay. Find concerts, parties, food festivals, wellness experiences, and cultural events across the island."
   }
 }

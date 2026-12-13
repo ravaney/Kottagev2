@@ -1,7 +1,9 @@
 import AdminSectionHeader from './AdminSectionHeader';
+import { AdminStatCard, adminWorkspaceSx } from './AdminPrimitives';
 import React, { useState } from 'react';
 import {
   Box,
+  Alert,
   Typography,
   Card,
   CardContent,
@@ -26,7 +28,6 @@ import {
 import Grid from '@mui/material/GridLegacy';
 import {
   TrendingUp as TrendingUpIcon,
-  TrendingDown as TrendingDownIcon,
   AttachMoney as MoneyIcon,
   People as PeopleIcon,
   HomeWork as PropertyIcon,
@@ -302,7 +303,7 @@ const CEOAnalytics = () => {
   };
 
   return (
-    <Box sx={{ p: 3, backgroundColor: '#f5f5f5', minHeight: '100vh' }}>
+    <Box sx={adminWorkspaceSx}>
       {/* Header */}
       <AdminSectionHeader title="Analytics Dashboard" description="Executive insights and key performance indicators." eyebrow="ADMINISTRATION / ANALYTICS" icon="analytics" actions={<Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
           <FormControl size="small" sx={{ minWidth: 120 }}>
@@ -324,52 +325,16 @@ const CEOAnalytics = () => {
           </Button>
         </Box>} />
 
+      <Alert severity="info" sx={{ mb: 2 }}>Analytics currently displays sample data.</Alert>
+
       {/* KPI Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         {kpiCards.map((kpi, index) => (
           <Grid item xs={12} sm={6} md={4} lg={2} key={index}>
-            <Card
-              sx={{
-                height: '100%',
-                background: `linear-gradient(135deg, ${kpi.color}15, ${kpi.color}05)`,
-              }}
-            >
-              <CardContent>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    mb: 2,
-                  }}
-                >
-                  <Box sx={{ color: kpi.color }}>{kpi.icon}</Box>
-                  <Chip
-                    label={kpi.change}
-                    color={kpi.trend === 'up' ? 'success' : 'error'}
-                    size="small"
-                    icon={
-                      kpi.trend === 'up' ? (
-                        <TrendingUpIcon />
-                      ) : (
-                        <TrendingDownIcon />
-                      )
-                    }
-                  />
-                </Box>
-                <Typography
-                  variant="h4"
-                  fontWeight={700}
-                  color={kpi.color}
-                  gutterBottom
-                >
-                  {kpi.value}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {kpi.title}
-                </Typography>
-              </CardContent>
-            </Card>
+            <AdminStatCard label={kpi.title} value={kpi.value} icon={kpi.icon}
+              supporting={<Typography component="span" variant="caption" color={kpi.trend === 'up' ? 'success.dark' : 'error.dark'}>
+                {kpi.change}
+              </Typography>} />
           </Grid>
         ))}
       </Grid>
@@ -378,6 +343,8 @@ const CEOAnalytics = () => {
       <Card sx={{ mb: 4 }}>
         <Tabs
           value={selectedTab}
+          variant="scrollable"
+          allowScrollButtonsMobile
           onChange={handleTabChange}
           sx={{ borderBottom: 1, borderColor: 'divider' }}
         >

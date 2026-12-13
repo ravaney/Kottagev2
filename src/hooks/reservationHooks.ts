@@ -3,6 +3,7 @@ import { IAddress } from "../../public/QuickType";
 import { push, getDatabase, ref, query, orderByChild, equalTo, get, set, update } from "firebase/database";
 import { auth, database } from "../firebase";
 import { blockDatesForReservation } from "../utils/blockingUtils";
+import { isMockApiEnabled } from '../mockApi/config';
 
 /*
  * FIREBASE INDEXING NOTE:
@@ -337,6 +338,10 @@ export const useGetAllReservations = () => {
   return useQuery({
     queryKey: ['allReservations'],
     queryFn: async () => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        return mockApi.listReservations();
+      }
       try {
         const db = getDatabase();
         const reservationsRef = ref(db, "reservations");
@@ -373,6 +378,16 @@ export const useGetReservationsWithFraudAnalysis = () => {
   return useQuery({
     queryKey: ['reservationsWithFraud'],
     queryFn: async () => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        const mockReservations = await mockApi.listReservations();
+        return mockReservations.map(reservation => ({
+          ...reservation,
+          fraudScore: calculateFraudScore(reservation),
+          riskLevel: getRiskLevel(reservation),
+          fraudFlags: getFraudFlags(reservation)
+        }));
+      }
       try {
         const db = getDatabase();
         const reservationsRef = ref(db, "reservations");

@@ -218,12 +218,6 @@
         "perks": ["Priority entry", "Reserved lounge seating", "2 drink tokens"]
       }
     ],
-    "coupon": {
-      "code": "SUNSET10",
-      "description": "Save on early ticket purchases this week.",
-      "discountText": "10% off General Admission",
-      "expiresAt": "2026-04-10T23:59:00.000Z"
-    },
     "website": "https://example.com/events/sunset-sessions",
     "createdAt": "2026-03-10T09:00:00.000Z",
     "source": "sample"
@@ -258,12 +252,6 @@
         "perks": ["All classes", "Brunch access", "Welcome wellness kit"]
       }
     ],
-    "coupon": {
-      "code": "RESET15",
-      "description": "Reserve early and save on retreat passes.",
-      "discountText": "15% off weekend passes",
-      "expiresAt": "2026-05-01T23:59:00.000Z"
-    },
     "createdAt": "2026-03-08T11:30:00.000Z",
     "source": "sample"
   },
@@ -356,12 +344,6 @@
         "perks": ["All summit perks", "Private mastermind", "VIP transport"]
       }
     ],
-    "coupon": {
-      "code": "FOUNDER20",
-      "description": "For early remote-work travelers booking this retreat.",
-      "discountText": "$20 off Summit Passes",
-      "expiresAt": "2026-08-12T23:59:00.000Z"
-    },
     "ticketUrl": "https://example.com/events/blue-mountain-founders-retreat",
     "createdAt": "2026-03-12T15:00:00.000Z",
     "source": "sample"

@@ -1,4 +1,4 @@
-import { AdminPageHeader, StaffPortalOnly } from '../Admin/AdminHeaderContext';
+import { AdminPageWorkspace, AdminPageHeader, StaffPortalOnly } from '../Admin/AdminHeaderContext';
 import React, { useState } from 'react';
 import {
   Box,
@@ -297,7 +297,7 @@ export default function PlatformIntegrity() {
       </AppBar></StaffPortalOnly>
 
       {/* Page Content */}
-      <Box sx={{ p: 3, flexGrow: 1 }}>
+      <AdminPageWorkspace sx={{ p: 3, flexGrow: 1 }}>
         {/* Header */}
         <AdminPageHeader title="Platform Integrity & Trust" description="Monitor flagged users, properties, and investigate fraud to maintain platform trust." eyebrow="STAFF OPERATIONS / TRUST AND SAFETY" icon="platform-integrity" actions={<IconButton color="inherit" size="small">
             <NotificationsIcon />
@@ -483,7 +483,7 @@ export default function PlatformIntegrity() {
             ))}
           </List>
         </Paper>
-      </Box>
+      </AdminPageWorkspace>
 
       {/* Action Dialog */}
       <Dialog open={actionDialogOpen} onClose={() => setActionDialogOpen(false)} maxWidth="md" fullWidth>

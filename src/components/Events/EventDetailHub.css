@@ -1,0 +1,1325 @@
+/* Event detail: bounded center scroll and one persistent purchase row. */
+.ew-shell > .ed-discovery-main.ed-detail-active {
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ed-detail-active > .ed-inline-event {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.ev-detail.ev-hub {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  container: event-center / inline-size;
+}
+.ev-hub .ev-detail-inner.ev-detail-scroll {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  padding: 12px 20px 20px;
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior-y: contain;
+}
+.ev-detail-topline {
+  min-height: 36px;
+  margin-bottom: 8px;
+}
+.ev-hub-header {
+  overflow: hidden;
+  border-radius: 16px;
+  color: #fff;
+  background: #153644;
+}
+.ev-hub-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 270px;
+  height: auto;
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+.ev-hub .ev-cover-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.ev-cover-backdrop {
+  position: absolute;
+  inset: -15px;
+  width: calc(100% + 30px);
+  height: calc(100% + 30px);
+  object-fit: cover;
+  filter: blur(16px) brightness(0.75);
+}
+.ev-hub-cover[data-poster='true'] .ev-cover-image {
+  left: 58%;
+  width: 42%;
+  object-fit: contain;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.ev-cover-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #051a25e8, #051a2580 60%, #051a2508),
+    linear-gradient(0deg, #051a2580, transparent 65%);
+  pointer-events: none;
+}
+.ev-cover-caption {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 620px);
+  box-sizing: border-box;
+  padding: 24px 28px;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.ev-hub-cover[data-poster='true'] .ev-cover-caption {
+  width: 60%;
+}
+.ev-cover-caption h1 {
+  font:
+    750 clamp(28px, 4.2cqw, 38px)/1.12 'League Spartan',
+    'Segoe UI',
+    sans-serif;
+  margin: 8px 0;
+}
+.ev-cover-caption > p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #fff;
+  margin: 8px 0 16px;
+  max-width: 460px;
+}
+.ev-cover-caption .ev-kickers {
+  margin: 0;
+}
+.ev-cover-caption .MuiChip-root {
+  background: #ffe167;
+  color: #082b36;
+  font-weight: 700;
+}
+.ev-cover-caption .ev-kickers > span:not(.MuiChip-root) {
+  display: none;
+}
+.ev-cover-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.ev-cover-facts > span {
+  font-size: 13px;
+}
+.ev-cover-facts small {
+  font-size: 11px;
+  color: #e1f2f4;
+}
+.ev-cover-facts > span:first-child small {
+  display: none;
+}
+.ev-hub .ev-artwork-open {
+  z-index: 2;
+  top: 10px;
+  bottom: auto;
+  right: 10px;
+  font-size: 10px;
+}
+.ev-artwork-fallback {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 90% 15%, #198d91, #123e50 65%);
+}
+.ev-artwork-fallback > * {
+  display: none;
+}
+.ev-host-social {
+  margin: 10px 0 6px;
+  min-height: 48px;
+}
+.ev-host-social .ev-host {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ev-host > span {
+  width: 46px;
+  height: 46px;
+  background: #008698;
+  color: white;
+  font-size: 24px;
+}
+.ev-host strong {
+  font-size: 14px;
+}
+.ev-host small {
+  font-size: 12px;
+  margin: 3px 0 0;
+}
+.ev-participation {
+  padding: 0 0 8px;
+}
+.ev-participation-meta {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: -48px;
+  margin-bottom: 8px;
+  min-height: 42px;
+  padding-left: 50%;
+}
+.ev-participation-meta small {
+  font-size: 12px;
+  color: var(--ev-muted);
+}
+.ev-participation-actions {
+  display: flex;
+  gap: 10px;
+}
+.ev-participation-actions .MuiButton-root {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+  text-transform: none;
+  border-color: var(--ev-line);
+  color: var(--ev-ink);
+}
+.ev-participation-actions .MuiButton-contained {
+  background: #008799;
+  color: white;
+}
+.ev-privacy-popover {
+  padding: 18px;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ev-privacy-popover p {
+  font-size: 12px;
+  margin: 0;
+}
+.ev-hub-tabs {
+  display: flex;
+  gap: 0;
+  margin: 0 0 16px;
+  border-bottom: 1px solid var(--ev-line);
+  overflow-x: auto;
+}
+.ev-hub-tabs button {
+  flex: 1;
+  min-height: 44px;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.ev-hub-content {
+  padding-bottom: 0;
+}
+.ev-hub-content .ev-overview section {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.ev-hub-content .ev-overview h2 {
+  font-size: 22px;
+  margin: 0 0 6px;
+}
+.ev-hub-content .ev-description {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+}
+.ev-perks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+.ev-perks li {
+  padding: 12px 14px;
+  background: var(--ev-soft);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.ev-venue-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ev-venue-card p {
+  margin: 4px 0 0;
+}
+.ev-related-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ev-related-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--ev-line);
+  border-radius: 12px;
+  padding: 8px;
+  color: var(--ev-ink);
+  text-decoration: none;
+  min-width: 0;
+}
+.ev-related-item > img {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.ev-related-item > div {
+  min-width: 0;
+  flex: 1;
+}
+.ev-related-item strong {
+  font-size: 13px;
+  display: block;
+}
+.ev-related-item small,
+.ev-related-item span {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.ev-related-item > svg {
+  width: 18px;
+}
+.ev-ticket-dock {
+  min-width: 0;
+  padding: 8px 20px max(16px, env(safe-area-inset-bottom, 0px));
+  background: var(--ev-paper);
+}
+.ev-ticket-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 68px;
+  box-sizing: border-box;
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #008597, #006e84);
+  color: #fff;
+  box-shadow: 0 5px 16px #003d5040;
+}
+.ev-ticket-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    700 24px 'League Spartan',
+    sans-serif;
+  white-space: nowrap;
+}
+.ev-ticket-label svg {
+  font-size: 30px;
+}
+.ev-ticket-price {
+  flex: 1;
+  min-width: 0;
+  font-size: 19px;
+}
+.ev-ticket-ribbon > .MuiStack-root {
+  width: auto;
+  flex-shrink: 0;
+}
+.ev-ticket-ribbon .MuiButton-contained {
+  background: #ffdc36;
+  color: #082336;
+  border-color: #ffdc36;
+  min-height: 44px;
+  font-weight: 750;
+  font-size: 14px;
+  border-radius: 28px;
+  padding-inline: 20px;
+  text-transform: none;
+}
+.ev-ticket-ribbon .MuiButton-contained:hover {
+  background: #ffe569;
+  color: #082336;
+}
+.ev-ticket-ribbon .MuiButton-contained.Mui-disabled {
+  background: #e3ded0;
+  color: #46545b;
+}
+.ev-photos > h2 {
+  font-size: 22px;
+}
+.ev-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+.ev-photo-grid button {
+  height: 180px;
+  border: 1px solid var(--ev-line);
+  border-radius: 12px;
+  background: var(--ev-soft);
+  overflow: hidden;
+  cursor: pointer;
+}
+.ev-photo-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ev-full-artwork {
+  width: 100%;
+  max-height: 78dvh;
+  object-fit: contain;
+}
+.buzz-auto-event.MuiChip-root {
+  max-width: 100%;
+  font-size: 10px;
+}
+.buzz-filter-pills > .MuiButton-contained {
+  color: white;
+  background: #007c99;
+}
+@container event-center (max-width: 740px) {
+  .ev-ticket-label {
+    display: none;
+  }
+  .ev-participation-meta {
+    padding-left: 0;
+    margin-top: 0;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    min-height: 28px;
+  }
+}
+@container event-center (max-width: 520px) {
+  .ev-hub .ev-detail-inner.ev-detail-scroll {
+    padding: 12px;
+  }
+  .ev-cover-caption {
+    padding: 28px 18px 20px;
+  }
+  .ev-hub-cover {
+    min-height: 260px;
+  }
+  .ev-cover-caption h1 {
+    font-size: 28px;
+  }
+  .ev-hub-cover[data-poster='true'] {
+    padding-top: 170px;
+  }
+  .ev-hub-cover[data-poster='true'] .ev-cover-image {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 175px;
+  }
+  .ev-hub-cover[data-poster='true'] .ev-cover-caption {
+    width: 100%;
+  }
+  .ev-related-grid {
+    grid-template-columns: 1fr;
+  }
+  .ev-ticket-dock {
+    padding-inline: 12px;
+  }
+  .ev-ticket-ribbon {
+    gap: 10px;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+  .ev-ticket-price {
+    font-size: 15px;
+  }
+  .ev-ticket-ribbon .MuiButton-contained {
+    font-size: 12px;
+    padding-inline: 14px;
+  }
+  .ev-participation-actions .MuiButton-root {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}
+
+.ev-hub .ev-detail-topline {
+  padding-bottom: 0;
+}
+.ev-hub-tabs button[aria-selected='true'] {
+  color: #008799;
+}
+.ev-hub-tabs button[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #008799;
+}
+@container event-center (min-width: 741px) {
+  .ev-host-social .ev-host {
+    max-width: 48%;
+    overflow-wrap: anywhere;
+  }
+}
+/* V4: one event, editorial overview and a compact social strip. */
+.ev-hub .ev-detail-inner.ev-detail-scroll {
+  padding: 10px 16px 20px;
+}
+.ev-hub-header {
+  border-radius: 20px;
+}
+.ev-hub-cover {
+  min-height: 250px;
+}
+.ev-cover-caption {
+  padding: 24px 30px;
+  max-width: 66%;
+}
+.ev-cover-caption h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: clamp(28px, 4.1cqw, 38px);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.ev-cover-caption > p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ev-cover-caption .MuiChip-root {
+  background: #fff5bd;
+  border-radius: 20px;
+  font-size: 11px;
+}
+.ev-host-social {
+  border: 1px solid var(--ev-line);
+  border-radius: 0 0 16px 16px;
+  padding: 9px 14px 9px;
+  margin: 0;
+  min-height: 52px;
+}
+.ev-host > span {
+  background: linear-gradient(145deg, #bfe7e4, #007d84);
+}
+.ev-host strong {
+  font-size: 12px;
+}
+.ev-host small {
+  font-size: 10px;
+}
+.ev-participation {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: -62px;
+  min-height: 62px;
+  padding: 0 12px 0 42%;
+  position: relative;
+}
+.ev-participation-meta {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  gap: 4px;
+}
+.ev-participation-meta small {
+  font-size: 10px;
+}
+.ev-participation-meta .MuiIconButton-root {
+  padding: 4px;
+}
+.ev-participation-meta svg {
+  font-size: 18px;
+}
+.ev-participation-actions {
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ev-participation-actions .MuiButton-root {
+  flex: initial;
+  font-size: 11px;
+  min-height: 34px;
+  padding: 5px 9px;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+.ev-participation-actions .MuiButton-startIcon {
+  margin-right: 4px;
+}
+.ev-participation-actions .MuiSvgIcon-root {
+  font-size: 16px;
+}
+.ev-hub-tabs {
+  margin: 0 0 14px;
+  justify-content: flex-start;
+}
+.ev-hub-tabs button {
+  flex: initial;
+  padding: 10px 18px;
+  font-size: 12px;
+  min-height: 40px;
+}
+.ev-hub-content .ev-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 12px 24px;
+}
+.ev-editorial-main,
+.ev-event-information {
+  min-width: 0;
+}
+.ev-hub-content .ev-overview > .MuiAlert-root {
+  grid-column: 1 / -1;
+}
+.ev-hub-content .ev-overview h2 {
+  font-size: 20px;
+  color: var(--ev-ink);
+}
+.ev-hub-content .ev-description {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ev-ink);
+}
+.ev-hub-content .ev-event-information > section {
+  background: var(--ev-paper);
+  border: 1px solid var(--ev-line);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 2px 10px #123d4806;
+  margin-bottom: 12px;
+}
+.ev-venue-card {
+  background: var(--ev-soft);
+  padding: 12px;
+}
+.ev-perks {
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+}
+.ev-perks li {
+  min-height: 66px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ev-ink);
+  background: #e5f4f6;
+}
+.ev-perks li:nth-child(3n + 2) {
+  background: #fff8df;
+}
+.ev-perks li:nth-child(3n + 3) {
+  background: #f2edf8;
+}
+.ev-hub[data-theme='dark'] .ev-perks li {
+  background: var(--ev-soft);
+}
+.ev-helpful-details dl {
+  margin: 0;
+}
+.ev-helpful-details dl > div {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 8px;
+  padding: 7px 0;
+  font-size: 12px;
+  border-bottom: 1px solid var(--ev-line);
+}
+.ev-helpful-details dt {
+  font-weight: 700;
+}
+.ev-helpful-details dd {
+  margin: 0;
+}
+.ev-overview > .ev-tags,
+.ev-overview-gallery {
+  grid-column: 1 / -1;
+}
+.ev-overview-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.ev-overview-gallery button {
+  height: 120px;
+  padding: 0;
+  border: 1px solid var(--ev-line);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--ev-soft);
+}
+.ev-overview-gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ev-ticket-dock {
+  padding: 4px 14px max(8px, env(safe-area-inset-bottom, 0px));
+}
+.ev-ticket-ribbon {
+  min-height: 60px;
+  border-radius: 16px;
+  padding: 8px 20px;
+  background: linear-gradient(100deg, #007f87, #00696f);
+}
+.ev-ticket-label {
+  font-size: 21px;
+}
+.ev-ticket-price {
+  font-size: 16px;
+}
+.ev-ticket-ribbon .MuiButton-contained {
+  min-height: 38px;
+}
+@container event-center (max-width: 900px) {
+  .ev-participation {
+    padding: 6px 12px 8px;
+    margin: 0;
+    min-height: 0;
+    border-bottom: 1px solid var(--ev-line);
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .ev-participation-meta {
+    justify-content: flex-start;
+  }
+  .ev-participation-actions {
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .ev-cover-caption {
+    max-width: 85%;
+  }
+}
+@container event-center (max-width: 600px) {
+  .ev-hub-content .ev-overview {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .ev-cover-caption {
+    max-width: 100%;
+    padding: 28px 20px;
+  }
+  .ev-participation-actions {
+    flex-basis: 100%;
+  }
+  .ev-participation-actions .MuiButton-root {
+    flex: 1;
+    min-height: 40px;
+  }
+  .ev-hub-tabs button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+  .ev-overview-gallery button {
+    height: 90px;
+  }
+  .ev-ticket-ribbon {
+    padding-inline: 12px;
+  }
+}
+.ev-program-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.ev-schedule {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ev-schedule li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 10px;
+  border-left: 2px solid var(--ev-line);
+  padding: 0 0 16px 12px;
+  font-size: 12px;
+}
+.ev-schedule time {
+  color: #00818b;
+  font-weight: 700;
+}
+.ev-schedule p {
+  margin: 4px 0 0;
+  color: var(--ev-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ev-included {
+  background: var(--ev-soft);
+  padding: 12px;
+  border-radius: 12px;
+  align-self: start;
+}
+.ev-included h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.ev-included ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ev-included li {
+  display: flex;
+  gap: 6px;
+  font-size: 11px;
+  margin-top: 8px;
+}
+.ev-included svg {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.ev-helpful-details dl > div {
+  grid-template-columns: 82px minmax(0, 1fr);
+  line-height: 1.5;
+}
+@container event-center (max-width: 600px) {
+  .ev-program-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Organizer, public attendance and RSVP actions share one responsive row. */
+.ev-social-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--ev-line);
+  border-radius: 0 0 16px 16px;
+}
+.ev-social-row .ev-host-social {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  min-height: 46px;
+  margin: 0;
+}
+.ev-social-row .ev-host-social .ev-host {
+  max-width: none;
+}
+.ev-social-row .ev-participation {
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  border: 0;
+}
+.ev-social-row .ev-participation-meta {
+  flex-shrink: 1;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+}
+.ev-social-row .ev-participation-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+}
+.ev-social-row .ev-participation-actions .MuiButton-root {
+  flex: initial;
+  min-height: 36px;
+}
+.ev-social-row .ev-participation-status {
+  padding: 0;
+}
+@container event-center (max-width: 720px) {
+  .ev-social-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ev-social-row .ev-participation {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+}
+@container event-center (max-width: 420px) {
+  .ev-social-row .ev-participation {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ev-social-row .ev-participation-actions {
+    flex: 1 1 100%;
+  }
+  .ev-social-row .ev-participation-actions .MuiButton-root {
+    flex: 1;
+  }
+}
+.ev-hub-header {
+  position: relative;
+}
+.ev-cover-back {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  z-index: 3;
+}
+.ev-cover-back .ev-back.MuiButton-root {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: rgba(5, 32, 42, 0.78);
+  color: #fff;
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+}
+.ev-cover-back .ev-back.MuiButton-root:hover {
+  background: rgba(5, 32, 42, 0.95);
+}
+.ev-hub .ev-cover-caption {
+  padding-top: 58px;
+}
+/* Keep center content width constant with or without vertical overflow. */
+.ew-shell > .ed-discovery-main,
+.ev-hub .ev-detail-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ew-shell > .ed-discovery-main::-webkit-scrollbar,
+.ev-hub .ev-detail-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+}
+/* Join the cover and organizer strip into one continuous card outline. */
+.ev-hub .ev-hub-header {
+  border-radius: 20px 20px 0 0;
+}
+.ev-hub .ev-social-row {
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+}
+.ev-calendar-action {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ev-calendar-action .MuiIconButton-root {
+  border-radius: 12px;
+}
+.ev-venue-map {
+  margin: 8px 0 12px;
+}
+.ev-venue-map-canvas {
+  height: 170px;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ev-soft);
+}
+.ev-venue-map > small {
+  display: block;
+  margin-top: 7px;
+  color: var(--ev-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.ev-venue-map > p {
+  font-size: 12px;
+}
+.ev-venue-map .maplibregl-ctrl-attrib {
+  font-size: 10px;
+}
+.ev-venue-columns {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.85fr) minmax(0, 1.15fr);
+  gap: 12px;
+  align-items: start;
+}
+.ev-venue-columns .ev-venue-map {
+  margin: 0;
+}
+.ev-venue-columns .ev-venue-map-canvas {
+  height: 110px;
+  border-radius: 8px;
+}
+.ev-venue-columns .ev-venue-card {
+  padding: 0;
+  background: transparent;
+  gap: 6px;
+  align-items: flex-start;
+}
+.ev-venue-columns .ev-venue-card > svg {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.ev-venue-columns .ev-venue-card strong {
+  font-size: 12px;
+}
+.ev-venue-columns .ev-venue-card p {
+  font-size: 11px;
+  line-height: 1.4;
+  margin-top: 5px;
+}
+.ev-venue-columns .ev-venue-map > small {
+  font-size: 10px;
+  line-height: 1.3;
+}
+.ev-venue-columns .ev-venue-map > .MuiButton-root {
+  font-size: 10px;
+  padding: 4px 0;
+  text-transform: none;
+  min-width: 0;
+}
+/* Compact stacked venue card: map above address, within the same height budget. */
+.ev-venue-columns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ev-venue-columns .ev-venue-map {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+}
+.ev-venue-columns .ev-venue-map-canvas {
+  grid-column: 1 / -1;
+  height: 70px;
+  width: 100%;
+}
+.ev-venue-columns .ev-venue-map > small {
+  margin: 0;
+  align-self: center;
+}
+.ev-venue-columns .ev-venue-map > .MuiButton-root {
+  padding: 0;
+  min-height: 22px;
+  align-self: start;
+}
+.ev-venue-columns .ev-venue-map > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.ev-venue-columns .ev-venue-card {
+  width: 100%;
+}
+.ev-venue-columns .ev-venue-card p {
+  margin: 2px 0 0;
+  line-height: 1.3;
+}
+.ev-venue-columns .ev-venue-card {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.ev-venue-columns .ev-venue-card > .MuiSvgIcon-root {
+  margin: 1px 0 0;
+  width: 18px;
+  height: 18px;
+}
+.ev-venue-columns .ev-venue-card > div {
+  min-width: 0;
+}
+.ev-venue-columns .ev-venue-card strong {
+  display: block;
+  line-height: 20px;
+}
+.ev-venue-columns .ev-venue-card p {
+  margin: 2px 0 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+/* Ticket ribbon: palm accent, divided price and secondary details action. */
+.ev-ticket-ribbon {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 22px;
+  min-height: 72px;
+  padding: 10px 16px 10px 76px;
+  border: 2px solid #c7f1ee;
+  border-radius: 26px;
+  background: linear-gradient(110deg, #004955, #00878d 48%, #00505d);
+  box-shadow:
+    0 3px 12px #003b4940,
+    0 0 0 4px var(--ev-paper);
+}
+.ev-ticket-palm {
+  position: absolute;
+  left: -4px;
+  bottom: 0;
+  width: 78px;
+  height: 76px;
+  z-index: -1;
+  pointer-events: none;
+}
+.ev-ticket-label {
+  display: flex;
+  font-size: 21px;
+  gap: 12px;
+}
+.ev-ticket-label svg {
+  transform: rotate(-12deg);
+  font-size: 30px;
+}
+.ev-ticket-price {
+  flex: 1;
+  padding-left: 26px;
+  border-left: 1px solid #b1e2df80;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.ev-ticket-price small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  margin-bottom: 2px;
+  color: #d4eeed;
+}
+.ev-ticket-price strong {
+  display: block;
+  white-space: nowrap;
+}
+.ev-ticket-details-link.MuiButton-root {
+  flex-shrink: 0;
+  border-left: 1px solid #b1e2df80;
+  border-radius: 0;
+  padding: 4px 0 4px 22px;
+  color: #fff;
+  font-size: 12px;
+  text-transform: none;
+  white-space: nowrap;
+}
+.ev-ticket-details-link .MuiSvgIcon-root {
+  font-size: 21px;
+}
+.ev-ticket-ribbon .MuiButton-contained {
+  background: #ffdb24;
+  border-color: #ffdb24;
+  border-radius: 26px;
+  min-height: 42px;
+  padding-inline: 26px;
+  box-shadow: 0 3px 7px #002e4950;
+}
+.ev-ticket-tier-detail {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #dce9eb;
+}
+.ev-ticket-tier-detail small,
+.ev-ticket-tier-detail ul {
+  grid-column: 1 / -1;
+}
+.ev-ticket-tier-detail ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+@container event-center (max-width: 900px) {
+  .ev-ticket-ribbon {
+    gap: 14px;
+    padding-left: 54px;
+  }
+  .ev-ticket-label {
+    display: none;
+  }
+  .ev-ticket-price {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .ev-ticket-palm {
+    opacity: 0.7;
+    width: 56px;
+  }
+  .ev-ticket-details-link.MuiButton-root {
+    padding-left: 14px;
+  }
+}
+@container event-center (max-width: 540px) {
+  .ev-ticket-ribbon {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ev-ticket-palm {
+    display: none;
+  }
+  .ev-ticket-price {
+    font-size: 16px;
+  }
+  .ev-ticket-details-link.MuiButton-root {
+    order: 3;
+    flex-basis: 100%;
+    border-left: 0;
+    justify-content: flex-start;
+    padding: 0;
+    font-size: 11px;
+    min-height: 24px;
+  }
+  .ev-ticket-ribbon .MuiButton-contained {
+    padding-inline: 16px;
+  }
+}
+/* Keep the complete reference composition visible at normal workspace widths. */
+.ev-hub .ev-ticket-ribbon {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(8px, 1.6cqw, 22px);
+  padding: 10px 14px 10px 66px;
+  min-height: 72px;
+  flex-wrap: nowrap;
+}
+.ev-hub .ev-ticket-palm {
+  display: block;
+  z-index: 0;
+  opacity: 1;
+  left: -5px;
+  width: 68px;
+  height: 76px;
+}
+.ev-hub .ev-ticket-ribbon > :not(.ev-ticket-palm) {
+  position: relative;
+  z-index: 1;
+}
+.ev-hub .ev-ticket-label {
+  display: flex;
+  gap: 8px;
+  font-size: clamp(14px, 2.1cqw, 21px);
+  white-space: nowrap;
+}
+.ev-hub .ev-ticket-label svg {
+  font-size: clamp(22px, 3cqw, 30px);
+}
+.ev-hub .ev-ticket-price {
+  min-width: 0;
+  border-left: 1px solid #b1e2df80;
+  padding-left: clamp(8px, 2cqw, 26px);
+  font-size: clamp(14px, 1.9cqw, 20px);
+}
+.ev-hub .ev-ticket-price small {
+  font-size: 11px;
+}
+.ev-hub .ev-ticket-price strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ev-hub .ev-ticket-details-link.MuiButton-root {
+  display: inline-flex;
+  order: initial;
+  flex-basis: auto;
+  min-height: 32px;
+  border-left: 1px solid #b1e2df80;
+  padding: 4px 0 4px clamp(8px, 1.6cqw, 22px);
+  font-size: clamp(10px, 1.2cqw, 12px);
+}
+.ev-hub .ev-ticket-details-link .MuiButton-startIcon {
+  margin-right: 5px;
+}
+.ev-hub .ev-ticket-ribbon > .MuiStack-root {
+  width: auto;
+  min-width: 0;
+}
+.ev-hub .ev-ticket-ribbon .MuiButton-contained {
+  background: #ffdc24;
+  border-color: #ffdc24;
+  color: #062d38;
+  min-height: 42px;
+  padding: 8px clamp(12px, 2.3cqw, 26px);
+  font-size: clamp(12px, 1.4cqw, 14px);
+  font-weight: 750;
+  box-shadow: 0 3px 7px #002e4950;
+}
+.ev-hub .ev-ticket-ribbon .MuiButton-contained:hover {
+  background: #ffe66b;
+  border-color: #ffe66b;
+  color: #062d38;
+}
+.ev-hub .ev-ticket-ribbon .MuiButton-contained.Mui-disabled {
+  color: #46545b;
+  background: #deddd1;
+  border-color: #deddd1;
+}
+@container event-center (max-width: 640px) {
+  .ev-hub .ev-ticket-ribbon {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px 12px;
+    padding: 12px 14px 12px 58px;
+  }
+  .ev-hub .ev-ticket-label {
+    font-size: 16px;
+  }
+  .ev-hub .ev-ticket-price {
+    grid-row: 2;
+    grid-column: 1;
+    border-left: 0;
+    padding-left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 7px;
+    align-items: baseline;
+    font-size: 16px;
+  }
+  .ev-hub .ev-ticket-price small {
+    margin: 0;
+  }
+  .ev-hub .ev-ticket-details-link.MuiButton-root {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    border: 0;
+    padding: 0;
+    justify-content: flex-start;
+    min-height: 24px;
+    font-size: 11px;
+  }
+  .ev-hub .ev-ticket-ribbon > .MuiStack-root {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .ev-hub .ev-ticket-palm {
+    width: 58px;
+    height: 90px;
+    opacity: 0.85;
+  }
+}
+@container event-center (max-width: 360px) {
+  .ev-hub .ev-ticket-ribbon {
+    padding-left: 12px;
+  }
+  .ev-hub .ev-ticket-palm {
+    opacity: 0.18;
+  }
+  .ev-hub .ev-ticket-label {
+    font-size: 14px;
+  }
+  .ev-hub .ev-ticket-label svg {
+    display: none;
+  }
+}
+.ev-hub .ev-ticket-ribbon {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}

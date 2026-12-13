@@ -1,93 +1,108 @@
+import { ArrowForward, ArrowUpward } from '@mui/icons-material';
+import { Box, Container, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
-import { Box, Typography, Divider } from '@mui/material';
+import { COLLECTION_PATH } from '../../utils/collection';
+import { analyticsService } from '../../services/analyticsService';
+import './Footer.css';
 
-type Props = {};
+const footerGroups = [
+  {
+    title: 'Discover',
+    links: [
+      { label: 'Find a stay', href: '/search' },
+      { label: 'The Collection', href: COLLECTION_PATH },
+      { label: 'Explore Jamaica', href: '/explore' },
+    ],
+  },
+  {
+    title: 'Make it your trip',
+    links: [
+      { label: 'Nomad stays', href: '/nomad-network' },
+      { label: 'Island events', href: '/Events' },
+      { label: 'Tickets & perks', href: '/MyAccount/TicketsAndPerks' },
+    ],
+  },
+];
 
-export default function Footer({}: Props) {
-  const footerLinks = [
-    { label: 'About', href: '/about' },
-    { label: 'Help', href: '/help' },
-    { label: 'Terms', href: '/terms' },
-    { label: 'Privacy', href: '/privacy' },
-    { label: 'Blog', href: '/blog' },
-  ];
-
+export default function Footer() {
   return (
-    <Box
-      component="footer"
-      sx={{
-        width: '100%',
-        backgroundColor: '#f8f9fa',
-        borderTop: '1px solid #e0e0e0',
-        mt: 4,
-        py: 3,
-        px: 4,
-        position: 'relative',
-        zIndex: 1001,
-      }}
-    >
-      {/* Main Footer Content */}
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: { xs: 2, sm: 4 },
-          mb: 2,
-        }}
-      >
-        {footerLinks.map((link, index) => (
-          <Typography
-            key={link.label}
-            component={Link}
-            to={link.href}
-            sx={{
-              color: '#666',
-              textDecoration: 'none',
-              fontSize: '0.9rem',
-              fontWeight: 500,
-              position: 'relative',
-              transition: 'all 0.3s ease',
-              '&:hover': {
-                color: '#2196f3',
-                transform: 'translateY(-1px)',
-              },
-              '&::after': {
-                content: '""',
-                position: 'absolute',
-                width: 0,
-                height: '2px',
-                bottom: '-4px',
-                left: '50%',
-                backgroundColor: '#2196f3',
-                transition: 'all 0.3s ease',
-                transform: 'translateX(-50%)',
-              },
-              '&:hover::after': {
-                width: '100%',
-              },
-            }}
-          >
-            {link.label}
-          </Typography>
-        ))}
-      </Box>
-
-      <Divider sx={{ mb: 2, opacity: 0.6 }} />
-
-      {/* Copyright */}
-      <Box sx={{ textAlign: 'center' }}>
-        <Typography
-          variant="body2"
-          sx={{
-            color: '#888',
-            fontSize: '0.8rem',
-          }}
-        >
-          © {new Date().getFullYear()} BlueKottage. All rights reserved.
-        </Typography>
-      </Box>
+    <Box component="footer" className="bk-site-footer">
+      <Container maxWidth="xl">
+        <div className="bk-footer-content">
+          <div className="bk-footer-main">
+            <div className="bk-footer-brand">
+              <Link to="/" aria-label="Blu Kottage home">
+                <img
+                  src="/bk_brand/bk_whitewordmarkV2.png"
+                  alt="Blu Kottage"
+                  width={190}
+                  height={54}
+                  loading="lazy"
+                />
+              </Link>
+              <Typography>
+                A place to stay.
+                <br />
+                An island to discover.
+              </Typography>
+              <Link className="bk-footer-discover-link" to="/search">
+                Find your island escape <ArrowForward fontSize="small" />
+              </Link>
+            </div>
+            {footerGroups.map(group => (
+              <nav
+                key={group.title}
+                aria-label={group.title}
+                className="bk-footer-link-group"
+              >
+                <h2>{group.title}</h2>
+                {group.links.map(link => (
+                  <Link
+                    key={link.href}
+                    to={link.href}
+                    onClick={() => {
+                      if (link.href === COLLECTION_PATH)
+                        analyticsService.trackCollectionEntry('footer');
+                    }}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+            ))}
+            <Link
+              to="/#home-top"
+              className="bk-footer-top"
+              aria-label="Back to homepage top"
+              onClick={() => {
+                if (
+                  window.location.pathname === '/' &&
+                  window.location.hash === '#home-top'
+                ) {
+                  const target = document.getElementById('home-top');
+                  target?.scrollIntoView({
+                    behavior: window.matchMedia(
+                      '(prefers-reduced-motion: reduce)'
+                    ).matches
+                      ? 'auto'
+                      : 'smooth',
+                    block: 'start',
+                  });
+                  target?.focus({ preventScroll: true });
+                }
+              }}
+            >
+              <ArrowUpward />
+            </Link>
+          </div>
+          <div className="bk-footer-bottom">
+            <span>
+              © {new Date().getFullYear()} Blu Kottage. All rights reserved.
+            </span>
+            <span>Jamaica, at your pace.</span>
+          </div>
+        </div>
+      </Container>
     </Box>
   );
 }

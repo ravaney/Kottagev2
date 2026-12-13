@@ -3,11 +3,16 @@
 import { get, ref } from 'firebase/database';
 import { database, auth } from '../firebase';
 import { useQuery, UseQueryResult } from '@tanstack/react-query';
+import { isMockApiEnabled } from '../mockApi/config';
 
 export const useGetCustomers = (): UseQueryResult<any[], unknown> => {
   return useQuery({
     queryKey: ['Allcustomers'],
     queryFn: async () => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        return mockApi.listCustomers();
+      }
       const currentUser = auth.currentUser;
       if (!currentUser) {
         console.error('❌ No authenticated user');

@@ -10,26 +10,33 @@ import {
 } from '../utils/firebaseClaims';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../firebase';
+import { isMockApiEnabled } from '../mockApi/config';
+import { mockAdminClaims, mockAdminUser } from '../mockApi/session';
 
 export type UserRole = 'guest' | 'host' | 'staff' | 'admin' | 'super_admin';
 export type UserClaims = EmployeeClaims | HostClaims;
 
 export const useUserClaims = () => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [claims, setClaims] = useState<any>(null);
-  const [claimsLoading, setClaimsLoading] = useState(true);
+  const mockMode = isMockApiEnabled();
+  const [user, setUser] = useState<User | null>(mockMode ? mockAdminUser : null);
+  const [loading, setLoading] = useState(!mockMode);
+  const [claims, setClaims] = useState<any>(mockMode ? mockAdminClaims : null);
+  const [claimsLoading, setClaimsLoading] = useState(!mockMode);
 
   useEffect(() => {
+    if (mockMode) return;
+
     const unsubscribe = auth.onAuthStateChanged(user => {
       setUser(user);
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [mockMode]);
 
   useEffect(() => {
+    if (mockMode) return;
+
     const fetchClaims = async () => {
       if (user) {
         try {
@@ -45,10 +52,11 @@ export const useUserClaims = () => {
     };
 
     fetchClaims();
-  }, [user]);
+  }, [user, mockMode]);
 
   // Force refresh claims
   const refreshClaims = async () => {
+    if (mockMode) return;
     if (user) {
       setClaimsLoading(true);
       try {

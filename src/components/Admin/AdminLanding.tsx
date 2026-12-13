@@ -1,425 +1,196 @@
-import { AdminPanelProvider } from './AdminHeaderContext';
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  Box,
-  Typography,
-  Button,
-  useTheme,
-  useMediaQuery,
-  Collapse,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Avatar,
-  ListItemButton,
+  Avatar, Box, Breadcrumbs, Button, Collapse, Divider, Drawer, IconButton, Link,
+  List, ListItem, ListItemButton, ListItemIcon, ListItemText, Menu, MenuItem, Stack,
+  Typography, useMediaQuery, useTheme,
 } from '@mui/material';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import PeopleIcon from '@mui/icons-material/People';
-import HomeWorkIcon from '@mui/icons-material/HomeWork';
-import EventNoteIcon from '@mui/icons-material/EventNote';
-import SettingsIcon from '@mui/icons-material/Settings';
-import BarChartIcon from '@mui/icons-material/BarChart';
-import PersonIcon from '@mui/icons-material/Person';
-import RateReviewIcon from '@mui/icons-material/RateReview';
-import SecurityIcon from '@mui/icons-material/Security';
-import PaymentIcon from '@mui/icons-material/Payment';
-import AssignmentIndIcon from '@mui/icons-material/AssignmentInd';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import WorkIcon from '@mui/icons-material/Work';
-import LogoutIcon from '@mui/icons-material/Logout';
-import { useNavigate, Outlet, useLocation } from 'react-router-dom';
+import {
+  AssignmentIndOutlined, BarChartOutlined, CalendarMonthOutlined, DashboardOutlined,
+  EventNoteOutlined, ExpandLess, ExpandMore, HomeWorkOutlined, LocationOnOutlined,
+  LogoutOutlined, MenuOutlined, PaymentOutlined, PeopleOutline, PersonOutline,
+  RateReviewOutlined, SecurityOutlined, SettingsOutlined, WorkOutline,
+} from '@mui/icons-material';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useUserClaims } from '../../hooks/useUserClaims';
 import { useSignOut } from '../../hooks/useSignOut';
+import { AdminPanelProvider } from './AdminHeaderContext';
+
+const consoleRoutes = [
+  { name: 'Dashboard', icon: DashboardOutlined, path: '/dashboard' },
+  { name: 'Events', icon: EventNoteOutlined, path: '/events' },
+  { name: 'Regional Assignment', icon: LocationOnOutlined, path: '/regional-assignment' },
+  { name: 'Employee Management', icon: AssignmentIndOutlined, path: '/employee-management' },
+  { name: 'Analytics', icon: BarChartOutlined, path: '/analytics' },
+  { name: 'Settings', icon: SettingsOutlined, path: '/settings' },
+];
+
+const operationsRoutes = [
+  { name: 'Properties', icon: HomeWorkOutlined, path: '/properties' },
+  { name: 'Bookings', icon: CalendarMonthOutlined, path: '/bookings' },
+  { name: 'Reservation Support', icon: EventNoteOutlined, path: '/reservation-support' },
+  { name: 'Guests/Hosts', icon: PeopleOutline, path: '/guests' },
+  { name: 'Review Moderation', icon: RateReviewOutlined, path: '/review-moderation' },
+  { name: 'Platform Integrity', icon: SecurityOutlined, path: '/platform-integrity' },
+  { name: 'Payout & Disputes', icon: PaymentOutlined, path: '/payout-dispute' },
+];
+
+const matchesRoute = (pathname: string, route: string) =>
+  pathname === route || pathname.startsWith(route + '/');
 
 export default function AdminLanding() {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const wide = useMediaQuery(theme.breakpoints.up('md'));
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const { sidebar, layout } = theme.admin;
+  const { pathname } = useLocation();
   const navigate = useNavigate();
-  const location = useLocation();
-  const [staffOperationsOpen, setStaffOperationsOpen] = useState(false);
   const { firebaseUser, appUser } = useAuth();
   const { claims } = useUserClaims();
-  const signOutMutation = useSignOut();
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const signOut = useSignOut();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const inOperations = operationsRoutes.some(route => matchesRoute(pathname, route.path));
+  const [operationsOpen, setOperationsOpen] = useState(inOperations);
+  const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);
+  const workspace = useRef<HTMLElement>(null);
+  const current = [...consoleRoutes, ...operationsRoutes].find(route => matchesRoute(pathname, route.path));
+  const isOverview = current?.path === '/dashboard';
+  // The Events route renders its own full-bleed hero, so the shared top bar is omitted there.
+  const isFlushRoute = current?.path === '/events';
+  const hidesTopBar = isOverview || isFlushRoute;
+  const userName = appUser?.firstName
+    ? [appUser.firstName, appUser.lastName].filter(Boolean).join(' ')
+    : firebaseUser?.email?.split('@')[0] || 'Admin User';
 
-  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-  };
+  useEffect(() => {
+    setMobileOpen(false);
+    setAccountAnchor(null);
+    if (inOperations) setOperationsOpen(true);
+    workspace.current?.scrollTo?.(0, 0);
+  }, [pathname, inOperations]);
 
   const handleLogout = async () => {
     try {
-      await signOutMutation.mutateAsync();
+      await signOut.mutateAsync();
       navigate('/');
     } catch (error) {
       console.error('Error signing out:', error);
     }
-    handleMenuClose();
+    setAccountAnchor(null);
   };
 
-  // Determine active module based on current path
-  const getActiveModule = () => {
-    const path = location.pathname;
-    if (path.includes('/properties')) return 'properties';
-    if (path.includes('/bookings')) return 'bookings';
-    if (path.includes('/reservation-support')) return 'reservations';
-    if (path.includes('/guests')) return 'guests';
-    if (path.includes('/review-moderation')) return 'reviews';
-    if (path.includes('/platform-integrity')) return 'integrity';
-    if (path.includes('/payout-dispute')) return 'payouts';
-    if (path.includes('/employee-management')) return 'employees';
-    if (path.includes('/regional-assignment')) return 'regional';
-    if (path.includes('/analytics')) return 'analytics';
-    if (path.includes('/events')) return 'events';
-    if (path.includes('/users')) return 'users';
-    if (path.includes('/settings')) return 'settings';
-    return 'dashboard';
+  const navItemSx = {
+    minHeight: 44,
+    px: 1.5,
+    mb: 0.5,
+    borderRadius: 1,
+    color: sidebar.text,
+    '&:hover': { bgcolor: 'rgba(255,255,255,.08)', color: sidebar.activeText },
+    '&.Mui-selected, &.Mui-selected:hover': {
+      bgcolor: sidebar.selected,
+      color: sidebar.activeText,
+    },
+    '&.Mui-focusVisible': { outlineColor: sidebar.activeText, outlineOffset: -2 },
   };
 
-  const activeModule = getActiveModule();
+  const links = (routes: typeof consoleRoutes) => routes.map(({ path, name, icon: Icon }) => (
+    <ListItem key={path} disablePadding>
+      <ListItemButton component={NavLink} to={path} selected={matchesRoute(pathname, path)}
+        onClick={() => setMobileOpen(false)} sx={navItemSx}>
+        <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}><Icon fontSize="small" /></ListItemIcon>
+        <ListItemText primary={name} slotProps={{ primary: { variant: 'body2', fontWeight: 500 } }} />
+      </ListItemButton>
+    </ListItem>
+  ));
 
-  // Admin-specific modules
-  const adminOnlyModules = [
-    {
-      id: 'dashboard',
-      name: 'Dashboard',
-      icon: <DashboardIcon />,
-      path: '/dashboard',
-    },
-    {
-      id: 'employees',
-      name: 'Employee Management',
-      icon: <AssignmentIndIcon />,
-      path: '/employee-management',
-    },
-    {
-      id: 'regional',
-      name: 'Regional Assignment',
-      icon: <LocationOnIcon />,
-      path: '/regional-assignment',
-    },
-    {
-      id: 'analytics',
-      name: 'Analytics',
-      icon: <BarChartIcon />,
-      path: '/analytics',
-    },
-    { id: 'events', name: 'Events', icon: <EventNoteIcon />, path: '/events' },
-    {
-      id: 'settings',
-      name: 'Settings',
-      icon: <SettingsIcon />,
-      path: '/settings',
-    },
-  ];
+  const mobileNavigation = !wide ? (
+    <IconButton aria-label="Open admin navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
+      <MenuOutlined />
+    </IconButton>
+  ) : null;
 
-  // Staff operation modules (inherited from staff portal)
-  const staffOperationModules = [
-    {
-      id: 'properties',
-      name: 'Properties',
-      icon: <HomeWorkIcon />,
-      path: '/properties',
-    },
-    {
-      id: 'bookings',
-      name: 'Bookings',
-      icon: <EventNoteIcon />,
-      path: '/bookings',
-    },
-    {
-      id: 'reservations',
-      name: 'Reservation Support',
-      icon: <EventNoteIcon />,
-      path: '/reservation-support',
-    },
-    {
-      id: 'guests',
-      name: 'Guests/Hosts',
-      icon: <PeopleIcon />,
-      path: '/guests',
-    },
-    {
-      id: 'reviews',
-      name: 'Review Moderation',
-      icon: <RateReviewIcon />,
-      path: '/review-moderation',
-    },
-    {
-      id: 'integrity',
-      name: 'Platform Integrity',
-      icon: <SecurityIcon />,
-      path: '/platform-integrity',
-    },
-    {
-      id: 'payouts',
-      name: 'Payout & Disputes',
-      icon: <PaymentIcon />,
-      path: '/payout-dispute',
-    },
-  ];
+  const accountButton = (inSidebar: boolean) => (
+    <Button aria-label="Admin account" aria-haspopup="menu" aria-expanded={Boolean(accountAnchor)}
+      onClick={event => setAccountAnchor(event.currentTarget)}
+      sx={{ minWidth: 0, gap: 1, color: inSidebar ? 'inherit' : 'text.primary',
+        width: inSidebar ? '100%' : 'auto', justifyContent: inSidebar ? 'flex-start' : 'center',
+        '&.Mui-focusVisible': { outlineColor: inSidebar ? sidebar.activeText : undefined },
+      }}>
+      <Avatar sx={{ width: 32, height: 32, bgcolor: 'primary.dark' }}><PersonOutline fontSize="small" /></Avatar>
+      <Box sx={{ display: inSidebar ? 'block' : { xs: 'none', sm: 'block' }, textAlign: 'left', maxWidth: 150, minWidth: 0, flexGrow: inSidebar ? 1 : 0 }}>
+        <Typography noWrap variant="body2" fontWeight={600}>{userName}</Typography>
+        <Typography variant="caption" color={inSidebar ? sidebar.text : 'text.secondary'}>{claims?.role === 'super_admin' ? 'Super Admin' : 'Admin'}</Typography>
+      </Box>
+      <ExpandMore fontSize="small" />
+    </Button>
+  );
 
-  const handleModuleClick = (moduleId: string, path: string) => {
-    navigate(path);
-  };
-
-  const toggleStaffOperations = () => {
-    setStaffOperationsOpen(!staffOperationsOpen);
-  };
+  const navigation = (
+    <Box component="nav" aria-label="Admin navigation" sx={{
+      width: layout.sidebarWidth, height: '100%', flexShrink: 0, display: 'flex', flexDirection: 'column',
+      color: sidebar.activeText, bgcolor: sidebar.background,
+    }}>
+      <Box sx={{ px: 2.5, height: layout.topBandHeight, boxSizing: 'border-box', flexShrink: 0,
+        display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 0.25,
+        borderBottom: '1px solid', borderColor: sidebar.divider }}>
+        <Box component="img" src="/bk_brand/bk_whitewordmarkV2.png" alt="Blue Kottage"
+          sx={{ display: 'block', width: 150, height: 38, objectFit: 'contain', objectPosition: 'left' }} />
+        <Typography variant="caption" color={sidebar.text}>Kottage Console</Typography>
+      </Box>
+      <Box sx={{ flex: 1, overflowY: 'auto', px: 1.5, py: 1.5 }}>
+        <List disablePadding>{links(consoleRoutes)}</List>
+        <Divider sx={{ borderColor: sidebar.divider, my: 1.5 }} />
+        <ListItemButton onClick={() => setOperationsOpen(open => !open)}
+          aria-expanded={operationsOpen} aria-controls="admin-operations-nav" sx={navItemSx}>
+          <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}><WorkOutline fontSize="small" /></ListItemIcon>
+          <ListItemText primary="Staff Operations" slotProps={{ primary: { variant: 'body2', fontWeight: 500 } }} />
+          {operationsOpen ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
+        </ListItemButton>
+        <Collapse in={operationsOpen} timeout={reducedMotion ? 0 : 'auto'} unmountOnExit>
+          <List id="admin-operations-nav" disablePadding sx={{ pl: 0.5 }}>{links(operationsRoutes)}</List>
+        </Collapse>
+      </Box>
+      {hidesTopBar && <Box sx={{ p: 1, borderTop: '1px solid', borderColor: sidebar.divider }}>{accountButton(true)}</Box>}
+    </Box>
+  );
 
   return (
-    <Box sx={{ display: 'flex', height: location.pathname === '/regional-assignment' ? '100dvh' : '100vh', overflow: location.pathname === '/regional-assignment' ? 'hidden' : undefined }}>
-      {/* Left Navigation */}
-      <Box
-        sx={{
-          width: 240,
-          flexShrink: 0,
-          backgroundColor: '#1a237e', // Darker blue for admin
-          color: 'white',
-          display: 'flex',
-          flexDirection: 'column',
-          borderRight: '1px solid #e0e0e0',
-        }}
-      >
-        {/* Logo Area */}
-        <Box
-          sx={{
-            p: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            borderBottom: '1px solid rgba(255,255,255,0.1)',
-          }}
-        >
-          <Box
-            component="img"
-            src="/bk_brand/bk-wordmark.png"
-            alt="Blue Kottage Admin"
-            sx={{
-              height: 48,
-              mb: 1,
-            }}
-          />
-          <Typography
-            variant="h6"
-            fontWeight={600}
-            sx={{ letterSpacing: '0.5px' }}
-          >
-            ADMIN PORTAL
-          </Typography>
+    <Box sx={{ display: 'flex', height: '100dvh', bgcolor: 'background.default', overflow: 'hidden' }}>
+      {wide ? navigation : (
+        <Drawer open={mobileOpen} onClose={() => setMobileOpen(false)}
+          transitionDuration={reducedMotion ? 0 : undefined}
+          slotProps={{ paper: { sx: { maxWidth: '100vw' } } }}>
+          {navigation}
+        </Drawer>
+      )}
+      <Box sx={{ display: 'flex', flex: '1 1 0', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
+        {!hidesTopBar && <Box component="header" sx={{
+          minHeight: { xs: layout.compactTopBarHeight, md: layout.topBarHeight },
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          px: layout.workspacePadding, gap: 1, bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider',
+        }}>
+          <Stack direction="row" alignItems="center" spacing={1} minWidth={0}>
+            {mobileNavigation}
+            <Breadcrumbs aria-label="Breadcrumb" sx={{ display: { xs: 'none', sm: 'block' } }}>
+              <Link component={NavLink} to="/dashboard" underline="hover" color="text.secondary">Console</Link>
+              <Typography color="text.primary" aria-current="page">{current?.name || 'Admin'}</Typography>
+            </Breadcrumbs>
+            <Typography noWrap sx={{ display: { xs: 'block', sm: 'none' } }}>{current?.name || 'Admin'}</Typography>
+          </Stack>
+          {accountButton(false)}
+        </Box>}
+        <Menu anchorEl={accountAnchor} open={Boolean(accountAnchor)} onClose={() => setAccountAnchor(null)}
+          anchorOrigin={{ vertical: hidesTopBar ? 'top' : 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: hidesTopBar ? 'bottom' : 'top', horizontal: 'right' }}>
+          <MenuItem onClick={handleLogout}>
+            <ListItemIcon><LogoutOutlined fontSize="small" /></ListItemIcon>
+            <ListItemText primary="Sign Out" />
+          </MenuItem>
+        </Menu>
+        <Box component="main" ref={workspace} aria-label="Admin workspace"
+          sx={{ flex: '1 1 0', minWidth: 0, minHeight: 0, overflow: 'auto' }}>
+          <AdminPanelProvider><Outlet context={hidesTopBar ? mobileNavigation : null} /></AdminPanelProvider>
         </Box>
-
-        {/* Navigation Menu */}
-        <Box sx={{ flexGrow: 1, overflow: 'auto', pt: 2 }}>
-          {/* Admin-only modules */}
-          {adminOnlyModules.map(module => (
-            <Button
-              key={module.id}
-              fullWidth
-              startIcon={module.icon}
-              onClick={() => handleModuleClick(module.id, module.path)}
-              sx={{
-                justifyContent: 'flex-start',
-                py: 1.5,
-                px: 2,
-                color:
-                  activeModule === module.id
-                    ? 'white'
-                    : 'rgba(255,255,255,0.7)',
-                backgroundColor:
-                  activeModule === module.id
-                    ? 'rgba(255,255,255,0.1)'
-                    : 'transparent',
-                borderLeft:
-                  activeModule === module.id
-                    ? '4px solid white'
-                    : '4px solid transparent',
-                borderRadius: 0,
-                '&:hover': {
-                  backgroundColor: 'rgba(255,255,255,0.05)',
-                },
-                textTransform: 'none',
-                fontWeight: 500,
-              }}
-            >
-              {module.name}
-            </Button>
-          ))}
-
-          {/* Staff Operations Collapsible Section */}
-          <Button
-            fullWidth
-            startIcon={<WorkIcon />}
-            endIcon={
-              staffOperationsOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />
-            }
-            onClick={toggleStaffOperations}
-            sx={{
-              justifyContent: 'space-between',
-              py: 1.5,
-              px: 2,
-              color: 'rgba(255,255,255,0.9)',
-              backgroundColor: 'rgba(255,255,255,0.05)',
-              borderLeft: '4px solid transparent',
-              borderRadius: 0,
-              '&:hover': {
-                backgroundColor: 'rgba(255,255,255,0.1)',
-              },
-              textTransform: 'none',
-              fontWeight: 600,
-              mt: 1,
-            }}
-          >
-            Staff Operations
-          </Button>
-
-          {/* Collapsible Staff Operations */}
-          <Collapse in={staffOperationsOpen} timeout="auto" unmountOnExit>
-            <List disablePadding>
-              {staffOperationModules.map(module => (
-                <ListItem
-                  key={module.id}
-                  disablePadding
-                  sx={{
-                    color:
-                      activeModule === module.id
-                        ? 'white'
-                        : 'rgba(255,255,255,0.6)',
-                    backgroundColor:
-                      activeModule === module.id
-                        ? 'rgba(255,255,255,0.1)'
-                        : 'transparent',
-                    borderLeft:
-                      activeModule === module.id
-                        ? '4px solid white'
-                        : '4px solid transparent',
-                    '&:hover': {
-                      backgroundColor: 'rgba(255,255,255,0.05)',
-                    },
-                  }}
-                >
-                  <ListItemButton
-                    onClick={() => handleModuleClick(module.id, module.path)}
-                    sx={{
-                      py: 1,
-                      px: 0,
-                    }}
-                  >
-                    <ListItemIcon
-                      sx={{
-                        color:
-                          activeModule === module.id
-                            ? 'white'
-                            : 'rgba(255,255,255,0.6)',
-                        minWidth: 40,
-                        pl: 2,
-                      }}
-                    >
-                      {module.icon}
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={module.name}
-                      primaryTypographyProps={{
-                        fontSize: '14px',
-                        fontWeight: 500,
-                      }}
-                    />
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
-          </Collapse>
-        </Box>
-
-        {/* User Info */}
-        <Box
-          sx={{
-            p: 2,
-            borderTop: '1px solid rgba(255,255,255,0.1)',
-          }}
-        >
-          <Button
-            fullWidth
-            onClick={handleMenuOpen}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 1,
-              color: 'white',
-              textTransform: 'none',
-              '&:hover': {
-                backgroundColor: 'rgba(255,255,255,0.1)',
-              },
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Avatar
-                sx={{ width: 32, height: 32, bgcolor: 'rgba(255,255,255,0.2)' }}
-              >
-                <PersonIcon fontSize="small" />
-              </Avatar>
-              <Box sx={{ textAlign: 'left' }}>
-                <Typography variant="body2" sx={{ fontWeight: 500 }}>
-                  {appUser?.firstName
-                    ? `${appUser.firstName} ${appUser.lastName}`
-                    : firebaseUser?.email?.split('@')[0] || 'Admin User'}
-                </Typography>
-                <Typography variant="caption" sx={{ opacity: 0.8 }}>
-                  {claims?.role === 'super_admin' ? 'Super Admin' : 'Admin'} •
-                  Online
-                </Typography>
-              </Box>
-            </Box>
-            <ExpandMoreIcon fontSize="small" />
-          </Button>
-
-          <Menu
-            anchorEl={anchorEl}
-            open={Boolean(anchorEl)}
-            onClose={handleMenuClose}
-            anchorOrigin={{
-              vertical: 'top',
-              horizontal: 'right',
-            }}
-            transformOrigin={{
-              vertical: 'bottom',
-              horizontal: 'right',
-            }}
-          >
-            <MenuItem onClick={handleLogout}>
-              <ListItemIcon>
-                <LogoutIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText primary="Sign Out" />
-            </MenuItem>
-          </Menu>
-        </Box>
-      </Box>
-
-      {/* Main Content */}
-      <Box
-        sx={{
-          flexGrow: 1,
-          minWidth: 0,
-          minHeight: 0,
-          overflow: location.pathname === '/regional-assignment' ? 'hidden' : 'auto',
-          backgroundColor: '#f5f5f5',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        {/* Content from child routes */}
-        <AdminPanelProvider><Outlet /></AdminPanelProvider>
       </Box>
     </Box>
   );

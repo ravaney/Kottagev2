@@ -1,6 +1,7 @@
 import { onRequest } from 'firebase-functions/v2/https';
 import * as admin from 'firebase-admin';
 import * as logger from 'firebase-functions/logger';
+import type { Order } from './financeStore';
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -133,6 +134,26 @@ export const tickets = onRequest(
     }
 
     try {
+      if (/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestedTicketId)) {
+        const root = admin.database().ref('eventFinance/v1');
+        const indexed = (await root.child('ticketIndex').child(requestedTicketId).get()).val() as
+          { orderId: string; lineId: string } | null;
+        if (indexed) {
+          const order = (await root.child('orders').child(indexed.orderId).get()).val() as Order | null;
+          const line = order?.lines.find(item => item.id === indexed.lineId && item.ticketId === requestedTicketId);
+          const event = order && await getEvent(order.event.eventId);
+          const valid = !!line && !!event && event.status !== 'cancelled' &&
+            (line.kind !== 'paid' || (line.refundedFace || 0) < line.face);
+          res.status(200).json({
+            valid, status: valid ? 'valid' : 'invalid', validatedAt: new Date().toISOString(),
+            ...(line && order ? { ticket: {
+              ticketId: requestedTicketId, eventId: order.event.eventId, eventTitle: order.event.title,
+              tierId: line.tierId, tierName: line.tier, quantity: 1, checkedInAt: line.checkedInAt || null,
+            } } : {}),
+          });
+          return;
+        }
+      }
       const foundTicket = await findTicketById(requestedTicketId);
 
       if (!foundTicket) {

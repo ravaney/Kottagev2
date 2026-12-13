@@ -10,16 +10,18 @@ import {
 import { ChatProvider } from './contexts/ChatContext';
 import { isSubdomain } from './utils/subdomainRouter';
 import Home from './components/Home/Home';
+import CollectionPage from './components/Collection/CollectionPage';
+import { COLLECTION_PATH } from './utils/collection';
 import SearchPage from './components/Home/SearchPage';
 import NomadNetworkPage from './components/Home/NomadNetworkPage';
 import EventsPage from './components/Events/EventsPage';
-import EventDetailPage from './components/Events/EventDetailPage';
 import Login from './components/Auth/Login';
 import MyAccount from './components/MyAccount/MyAccount';
 import Profile from './components/MyAccount/Profile';
 import Settings from './components/MyAccount/Settings';
 import Favourites from './components/MyAccount/Favourites';
-import TicketsAndCoupons from './components/MyAccount/TicketsAndCoupons';
+import TicketsAndPerks from './components/MyAccount/TicketsAndPerks';
+import VendorRedeem from './components/Perks/VendorRedeem';
 import PageNotFound from './components/Nav/PageNotFound';
 import ProtectedRoute from './ProtectedRoute';
 import ViewKottage from './components/Property/ViewKottage';
@@ -51,6 +53,7 @@ import SubdomainSimulator from './components/Admin/SubdomainSimulator';
 import CEOAnalytics from './components/Admin/CEOAnalytics';
 import EmployeeManagement from './components/Admin/EmployeeManagement';
 import EventManagement from './components/Admin/EventManagement';
+import AdminThemeBoundary from './components/Admin/AdminThemeBoundary';
 import ProtectedAdminRoute from './components/Admin/ProtectedAdminRoute';
 import ProtectedStaffRoute from './components/Staff/ProtectedStaffRoute';
 import AddProperty from './components/Dashboard/PropertyManagement/AddProperty';
@@ -99,6 +102,10 @@ function App() {
               element: <SearchPage />,
             },
             {
+              path: COLLECTION_PATH,
+              element: <CollectionPage />,
+            },
+            {
               path: '/nomad-network',
               element: <NomadNetworkPage />,
             },
@@ -108,7 +115,11 @@ function App() {
             },
             {
               path: '/Events/:eventId',
-              element: <EventDetailPage />,
+              element: <EventsPage />,
+            },
+            {
+              path: '/redeem/:token',
+              element: <VendorRedeem />,
             },
             {
               path: '/Login',
@@ -183,8 +194,16 @@ function App() {
                   element: <Favourites />,
                 },
                 {
+                  path: '/MyAccount/TicketsAndPerks',
+                  element: <TicketsAndPerks />,
+                },
+                {
+                  path: '/MyAccount/Tickets',
+                  element: <Navigate to="/MyAccount/TicketsAndPerks" replace />,
+                },
+                {
                   path: '/MyAccount/TicketsAndCoupons',
-                  element: <TicketsAndCoupons />,
+                  element: <Navigate to="/MyAccount/TicketsAndPerks" replace />,
                 },
                 {
                   path: '/MyAccount/Settings',
@@ -267,6 +286,20 @@ function App() {
             {
               path: 'events',
               element: <EventManagement />,
+            },
+            {
+              path: 'events/financial-statistics',
+              lazy: async () => ({
+                Component: (await import('./components/Admin/EventFinance'))
+                  .FinancialStatistics,
+              }),
+            },
+            {
+              path: 'events/:eventId/details',
+              lazy: async () => ({
+                Component: (await import('./components/Admin/EventFinance'))
+                  .EventDetails,
+              }),
             },
             {
               path: 'settings',
@@ -465,7 +498,13 @@ function App() {
     <QueryProvider>
       <LocalizationProvider dateAdapter={AdapterDateFns}>
         <ChatProvider>
-          <RouterProvider router={router} />
+          {isAdminSite ? (
+            <AdminThemeBoundary>
+              <RouterProvider router={router} />
+            </AdminThemeBoundary>
+          ) : (
+            <RouterProvider router={router} />
+          )}
           {process.env.NODE_ENV === 'development' && <SubdomainSimulator />}
         </ChatProvider>
       </LocalizationProvider>

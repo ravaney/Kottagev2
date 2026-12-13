@@ -1,4 +1,4 @@
-import { AdminPageHeader } from '../Admin/AdminHeaderContext';
+import { AdminPageWorkspace, AdminPageHeader } from '../Admin/AdminHeaderContext';
 import React, { useState, useMemo } from 'react';
 import {
   Box,
@@ -320,7 +320,7 @@ export default function PropertyVerification() {
   const filteredRequests = getFilteredRequests();
 
   return (
-    <Box sx={{ p: 3 }}>
+    <AdminPageWorkspace sx={{ p: 3 }}>
       {/* Header */}
       <AdminPageHeader title="Property Verification" description="Review and verify property listings submitted by hosts." eyebrow="STAFF OPERATIONS / PROPERTIES" icon="properties" actions={<Button
             variant="outlined"
@@ -840,6 +840,6 @@ export default function PropertyVerification() {
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </AdminPageWorkspace>
   );
 }

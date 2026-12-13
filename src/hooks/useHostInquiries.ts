@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { get, onValue, ref, update } from 'firebase/database';
 import { auth, database } from '../firebase';
+import { isMockApiEnabled } from '../mockApi/config';
 
 export type PropertyInquiryStatus = 'new' | 'reviewed' | 'replied';
 
@@ -50,6 +51,26 @@ export const useHostInquiries = (hostId?: string | null) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (isMockApiEnabled()) {
+      let active = true;
+      setLoading(true);
+      import('../mockApi')
+        .then(({ mockApi }) => mockApi.listInquiries(hostId))
+        .then(items => {
+          if (!active) return;
+          setInquiries(items);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (!active) return;
+          setInquiries([]);
+          setLoading(false);
+        });
+      return () => {
+        active = false;
+      };
+    }
+
     if (!hostId) {
       setInquiries([]);
       setLoading(false);
@@ -91,6 +112,13 @@ export const useHostInquiries = (hostId?: string | null) => {
     inquiryId: string,
     status: PropertyInquiryStatus
   ) => {
+    if (isMockApiEnabled()) {
+      const { mockApi } = await import('../mockApi');
+      await mockApi.updateInquiryStatus(inquiryId, status);
+      setInquiries(current => current.map(inquiry => (inquiry.id === inquiryId ? { ...inquiry, status } : inquiry)));
+      return;
+    }
+
     const currentUserId = auth.currentUser?.uid;
     if (!currentUserId) {
       throw new Error('Host not authenticated');
@@ -102,6 +130,14 @@ export const useHostInquiries = (hostId?: string | null) => {
   };
 
   const markAllAsReviewed = async () => {
+    if (isMockApiEnabled()) {
+      const { mockApi } = await import('../mockApi');
+      await Promise.all(inquiries.filter(inquiry => inquiry.status === 'new')
+        .map(inquiry => mockApi.updateInquiryStatus(inquiry.id, 'reviewed')));
+      setInquiries(current => current.map(inquiry => (inquiry.status === 'new' ? { ...inquiry, status: 'reviewed' } : inquiry)));
+      return;
+    }
+
     const currentUserId = auth.currentUser?.uid;
     if (!currentUserId) {
       return;

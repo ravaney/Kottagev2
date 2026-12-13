@@ -1,8 +1,13 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { SearchBar } from './SearchBar';
 import { SearchData } from '../../hooks/usePropertySearch';
 import PopularKottages from './Popular Kottages/PopularKottages';
+import CollectionPromoSection from '../Collection/CollectionPromoSection';
+import CollectionProperties from '../Collection/CollectionProperties';
+import HomeSectionNav, { scrollToHomeSection } from './HomeSectionNav';
+import { HomeDestinations, HomePlanning } from './HomeDiscovery';
+import './Home.css';
 import {
   Typography,
   Box,
@@ -11,26 +16,18 @@ import {
   Fade,
   IconButton,
   Chip,
-  Card,
-  Button,
-  useTheme,
-  alpha,
+  useMediaQuery,
 } from '@mui/material';
-import Grid from '@mui/material/GridLegacy';
 import {
   KeyboardArrowDown,
   LocationOn,
   Star,
-  Security,
-  SupportAgent,
   Verified,
-  Phone,
-  Email,
-  Schedule,
 } from '@mui/icons-material';
 
 export const Home = () => {
-  const theme = useTheme();
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const { hash } = useLocation();
   const navigate = useNavigate();
   const [isVisible, setIsVisible] = React.useState(false);
 
@@ -54,14 +51,14 @@ export const Home = () => {
   };
 
   const scrollToContent = () => {
-    const element = document.querySelector('#content-section');
-    element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (hash === '#collection') { scrollToHomeSection('collection', reducedMotion); return; }
+    navigate('/#collection');
   };
 
   return (
-    <>
+    <Box className="home-page">
       {/* Hero Section */}
-      <Box
+      <Box component="section" id="home-top" tabIndex={-1} aria-label="Find a stay in Jamaica"
         sx={{
           position: 'relative',
           minHeight: { xs: 'auto', md: 'calc(100vh - 70px)' },
@@ -157,7 +154,7 @@ export const Home = () => {
             width: '100%',
           }}
         >
-          <Fade in={isVisible} timeout={800}>
+          <Fade in={isVisible} timeout={reducedMotion ? 0 : 800}>
             <Box sx={{ maxWidth: '1180px', mx: 'auto' }}>
               <Box
                 sx={{
@@ -215,7 +212,7 @@ export const Home = () => {
                     maxWidth: '760px',
                     mx: { xs: 'auto', md: 0 },
                     '@media (max-height: 820px)': {
-                      fontSize: '3.1rem',
+                      fontSize: { xs: '2.25rem', sm: '2.75rem', md: '3.1rem' },
                     },
                   }}
                 >
@@ -302,14 +299,17 @@ export const Home = () => {
                   }}
                 >
                   {[
-                    'Beachfront',
-                    'Mountain View',
-                    'City Center',
-                    'Eco Lodge',
+                    { label: 'Beachfront', location: 'beach' },
+                    { label: 'Mountain View', location: 'mountain' },
+                    { label: 'City Center', location: 'Kingston' },
+                    { label: 'Eco Lodge', location: 'eco' },
                   ].map(tag => (
                     <Chip
-                      key={tag}
-                      label={tag}
+                      key={tag.label}
+                      label={tag.label}
+                      component={Link}
+                      to={`/search?location=${encodeURIComponent(tag.location)}`}
+                      clickable
                       variant="outlined"
                       size="small"
                       sx={{
@@ -392,6 +392,7 @@ export const Home = () => {
 
         {/* Scroll Indicator */}
         <IconButton
+          aria-label="Discover more below"
           onClick={scrollToContent}
           sx={{
             position: 'absolute',
@@ -404,7 +405,7 @@ export const Home = () => {
             border: '1px solid rgba(255,255,255,0.2)',
             zIndex: 3,
             display: { xs: 'none', lg: 'flex' },
-            animation: 'bounce 2s infinite',
+            animation: reducedMotion ? 'none' : 'bounce 2s infinite',
             '&:hover': {
               backgroundColor: 'rgba(255,255,255,0.2)',
               transform: 'translateX(-50%) scale(1.1)',
@@ -426,281 +427,14 @@ export const Home = () => {
         </IconButton>
       </Box>
 
+      <HomeSectionNav />
+      <CollectionPromoSection />
       <PopularKottages />
+      <HomeDestinations />
+      <CollectionProperties featured />
 
-      {/* Features Section
-      <Box sx={{ py: 8, backgroundColor: '#f8f9fa' }}>
-        <Container maxWidth="lg">
-          <Typography
-            variant="h3"
-            sx={{
-              textAlign: 'center',
-              mb: 2,
-              fontWeight: 700,
-              color: '#333',
-            }}
-          >
-            Why Choose Blue Kottage?
-          </Typography>
-          <Typography
-            variant="h6"
-            sx={{
-              textAlign: 'center',
-              mb: 6,
-              color: '#666',
-              maxWidth: '600px',
-              mx: 'auto',
-            }}
-          >
-            Experience the best of Jamaica with our premium accommodations and
-            exceptional service
-          </Typography>
-
-          <Grid container spacing={4}>
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: '100%',
-                  textAlign: 'center',
-                  p: 3,
-                  border: 'none',
-                  boxShadow: 3,
-                }}
-              >
-                <Security
-                  sx={{
-                    fontSize: 60,
-                    color: theme.palette.primary.main,
-                    mb: 2,
-                  }}
-                />
-                <Typography variant="h5" sx={{ fontWeight: 600, mb: 2 }}>
-                  Secure Booking
-                </Typography>
-                <Typography color="text.secondary">
-                  Your payments are protected with bank-level security. Book
-                  with confidence knowing your information is safe.
-                </Typography>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: '100%',
-                  textAlign: 'center',
-                  p: 3,
-                  border: 'none',
-                  boxShadow: 3,
-                }}
-              >
-                <SupportAgent
-                  sx={{
-                    fontSize: 60,
-                    color: theme.palette.primary.main,
-                    mb: 2,
-                  }}
-                />
-                <Typography variant="h5" sx={{ fontWeight: 600, mb: 2 }}>
-                  24/7 Support
-                </Typography>
-                <Typography color="text.secondary">
-                  Our dedicated team is available round the clock to assist you
-                  with any questions or concerns.
-                </Typography>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} md={4}>
-              <Card
-                sx={{
-                  height: '100%',
-                  textAlign: 'center',
-                  p: 3,
-                  border: 'none',
-                  boxShadow: 3,
-                }}
-              >
-                <Verified
-                  sx={{
-                    fontSize: 60,
-                    color: theme.palette.primary.main,
-                    mb: 2,
-                  }}
-                />
-                <Typography variant="h5" sx={{ fontWeight: 600, mb: 2 }}>
-                  Verified Properties
-                </Typography>
-                <Typography color="text.secondary">
-                  Every property is personally inspected and verified to ensure
-                  it meets our high standards.
-                </Typography>
-              </Card>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box> */}
-
-      {/* How It Works Section */}
-      {/* <Box sx={{ py: 8, backgroundColor: 'white' }}>
-        <Container maxWidth="lg">
-          <Typography
-            variant="h3"
-            sx={{
-              textAlign: 'center',
-              mb: 6,
-              fontWeight: 700,
-              color: '#333',
-            }}
-          >
-            How Blue Kottage Works
-          </Typography>
-
-          <Grid container spacing={4}>
-            {[
-              {
-                step: '01',
-                title: 'Search & Discover',
-                description:
-                  "Browse our curated collection of verified properties across Jamaica's most beautiful locations.",
-                icon: <LocationOn sx={{ fontSize: 40 }} />,
-              },
-              {
-                step: '02',
-                title: 'Book Securely',
-                description:
-                  'Reserve your perfect stay with our secure booking system and flexible cancellation policies.',
-                icon: <Security sx={{ fontSize: 40 }} />,
-              },
-              {
-                step: '03',
-                title: 'Enjoy Your Stay',
-                description:
-                  'Experience Jamaica like a local with our premium accommodations and 24/7 support.',
-                icon: <Star sx={{ fontSize: 40 }} />,
-              },
-            ].map((step, index) => (
-              <Grid item xs={12} md={4} key={index}>
-                <Box sx={{ textAlign: 'center', position: 'relative' }}>
-                  <Typography
-                    variant="h1"
-                    sx={{
-                      fontSize: '4rem',
-                      fontWeight: 800,
-                      color: alpha(theme.palette.primary.main, 0.1),
-                      mb: -2,
-                    }}
-                  >
-                    {step.step}
-                  </Typography>
-                  <Box
-                    sx={{
-                      color: theme.palette.primary.main,
-                      mb: 2,
-                      position: 'relative',
-                      zIndex: 1,
-                    }}
-                  >
-                    {step.icon}
-                  </Box>
-                  <Typography variant="h5" sx={{ fontWeight: 600, mb: 2 }}>
-                    {step.title}
-                  </Typography>
-                  <Typography color="text.secondary">
-                    {step.description}
-                  </Typography>
-                </Box>
-              </Grid>
-            ))}
-          </Grid>
-        </Container>
-      </Box> */}
-
-      {/* Contact/CTA Section */}
-      {/* <Box sx={{ py: 8, backgroundColor: '#333', color: 'white' }}>
-        <Container maxWidth="lg">
-          <Grid container spacing={4} alignItems="center">
-            <Grid item xs={12} md={8}>
-              <Typography variant="h3" sx={{ fontWeight: 700, mb: 2 }}>
-                Ready to Experience Jamaica?
-              </Typography>
-              <Typography variant="h6" sx={{ mb: 4, opacity: 0.9 }}>
-                Join thousands of travelers who have discovered their perfect
-                Jamaican getaway with Blue Kottage.
-              </Typography>
-
-              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                <Button
-                  variant="contained"
-                  size="large"
-                  sx={{
-                    backgroundColor: 'white',
-                    color: '#333',
-                    '&:hover': { backgroundColor: '#f5f5f5' },
-                  }}
-                >
-                  Start Searching
-                </Button>
-                <Button
-                  variant="outlined"
-                  size="large"
-                  sx={{
-                    borderColor: 'white',
-                    color: 'white',
-                    '&:hover': {
-                      borderColor: 'white',
-                      backgroundColor: 'rgba(255,255,255,0.1)',
-                    },
-                  }}
-                >
-                  Learn More
-                </Button>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} md={4}>
-              <Box sx={{ textAlign: 'center' }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 1,
-                    }}
-                  >
-                    <Phone sx={{ fontSize: 20 }} />
-                    <Typography>+1-876-555-0000</Typography>
-                  </Box>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 1,
-                    }}
-                  >
-                    <Email sx={{ fontSize: 20 }} />
-                    <Typography>hello@bluekottage.com</Typography>
-                  </Box>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 1,
-                    }}
-                  >
-                    <Schedule sx={{ fontSize: 20 }} />
-                    <Typography>24/7 Support Available</Typography>
-                  </Box>
-                </Box>
-              </Box>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box> */}
-    </>
+      <HomePlanning />
+    </Box>
   );
 };
 export default Home;

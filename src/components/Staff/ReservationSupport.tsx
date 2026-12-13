@@ -1,4 +1,4 @@
-import { AdminPageHeader, StaffPortalOnly } from '../Admin/AdminHeaderContext';
+import { AdminPageWorkspace, AdminPageHeader, StaffPortalOnly } from '../Admin/AdminHeaderContext';
 import React, { useState } from 'react';
 import {
   Box,
@@ -309,7 +309,7 @@ export default function ReservationSupport() {
       </AppBar></StaffPortalOnly>
 
       {/* Page Content */}
-      <Box sx={{ p: 3, flexGrow: 1, backgroundColor: '#f5f5f5' }}>
+      <AdminPageWorkspace sx={{ p: 3, flexGrow: 1, backgroundColor: '#f5f5f5' }}>
         {/* Page Header */}
         <AdminPageHeader title="Reservation Support & Oversight" description="View and manage all bookings across the platform. Assist guests and hosts with booking issues." eyebrow="STAFF OPERATIONS / RESERVATIONS" icon="reservation-support" actions={<IconButton color="inherit" size="small">
             <NotificationsIcon />
@@ -558,7 +558,7 @@ export default function ReservationSupport() {
             </Box>
           )}
         </Paper>
-      </Box>
+      </AdminPageWorkspace>
 
       {/* Actions Menu */}
       <Menu

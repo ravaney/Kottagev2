@@ -35,14 +35,17 @@ import {
   LocalActivity as LocalActivityIcon,
   DarkMode as DarkModeIcon,
   LightMode as LightModeIcon,
+  LayersOutlined,
 } from '@mui/icons-material';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth, useEventWallet } from '../../hooks';
+import { useAuth, useEventWallet, usePerks } from '../../hooks';
 import { useUserClaims } from '../../hooks/useUserClaims';
 import { AnimatedBadge } from '../common/AnimatedBadge';
 import { Colors } from '../constants';
 import UserMenu from './Menu';
 import { useChat } from '../../contexts/ChatContext';
+import { COLLECTION_PATH } from '../../utils/collection';
+import { analyticsService } from '../../services/analyticsService';
 
 interface NavBarProps {
   transparent?: boolean;
@@ -68,7 +71,7 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const isMobile = useMediaQuery(theme.breakpoints.down(1400));
   const isSmallMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -76,7 +79,9 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
     useState<NavThemeMode>(getInitialNavTheme);
   const [notificationAnchor, setNotificationAnchor] =
     useState<null | HTMLElement>(null);
-  const { totalCount: eventWalletCount } = useEventWallet();
+  const { totalCount: eventTicketCount } = useEventWallet();
+  const { activeCount: activePerkCount } = usePerks();
+  const eventWalletCount = eventTicketCount + activePerkCount;
 
   // Use either firebaseUser from useAuth or claimsUser from useUserClaims
   const currentUser = firebaseUser || claimsUser;
@@ -91,7 +96,7 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
   };
 
   const handleEventWalletClick = () => {
-    navigate('/MyAccount/TicketsAndCoupons');
+    navigate('/MyAccount/TicketsAndPerks');
   };
 
   const handleNotificationClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -114,6 +119,7 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
       ? [{ label: 'Home', icon: <HomeIcon />, path: '/' }]
       : []),
     { label: 'Explore', icon: <ExploreIcon />, path: '/Explore' },
+    { label: 'Collection', icon: <LayersOutlined />, path: COLLECTION_PATH },
     { label: 'Nomads', icon: <LaptopMacIcon />, path: '/nomad-network' },
     { label: 'Excursions', icon: <TravelIcon />, path: '/Excursions' },
     { label: 'Events', icon: <EventIcon />, path: '/Events' },
@@ -216,7 +222,7 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
                     ? '/bk_brand/bk-wordmark.png'
                     : '/bk_brand/bk_whitewordmarkV2.png'
                 }
-                alt="Blue Kottage Logo"
+                alt="Blu Kottage Logo"
                 style={{
                   height: isSmallMobile ? '35px' : isMobile ? '40px' : '55px',
                   width: 'auto',
@@ -250,8 +256,14 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
                 return (
                   <Button
                     key={item.label}
+                    component={Link}
+                    to={item.path}
+                    aria-current={isActive ? 'page' : undefined}
                     startIcon={item.icon}
-                    onClick={() => navigate(item.path)}
+                    onClick={() => {
+                      if (item.path === COLLECTION_PATH)
+                        analyticsService.trackCollectionEntry('navbar');
+                    }}
                     sx={{
                       color: isActive ? Colors.raspberry : navTextColor,
                       backgroundColor: isActive
@@ -343,7 +355,7 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
                       animate={eventWalletCount > 0}
                       invisible={eventWalletCount === 0}
                     >
-                      <Tooltip title="Tickets & Coupons">
+                      <Tooltip title="Tickets & perks">
                         <IconButton
                           onClick={handleEventWalletClick}
                           sx={{
@@ -457,6 +469,8 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
             {/* Mobile: Just Hamburger Menu */}
             {isMobile && (
               <IconButton
+                aria-label="Open navigation menu"
+                aria-expanded={mobileMenuOpen}
                 onClick={toggleMobileMenu}
                 sx={{
                   color: navTextColor,
@@ -479,7 +493,7 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
         anchor="right"
         open={mobileMenuOpen}
         onClose={toggleMobileMenu}
-        sx={{ display: { md: 'none' } }}
+        sx={{ display: isMobile ? 'block' : 'none' }}
       >
         <Box
           sx={{
@@ -596,7 +610,7 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
                     </Badge>
                   </ListItemIcon>
                   <ListItemText
-                    primary="Tickets & Coupons"
+                    primary="Tickets & perks"
                     primaryTypographyProps={{
                       fontWeight: 500,
                       color: navTextColor,
@@ -647,8 +661,12 @@ const NavBar = ({ transparent = false }: NavBarProps) => {
               return (
                 <ListItem key={item.label} disablePadding>
                   <ListItemButton
+                    component={Link}
+                    to={item.path}
+                    aria-current={isActive ? 'page' : undefined}
                     onClick={() => {
-                      navigate(item.path);
+                      if (item.path === COLLECTION_PATH)
+                        analyticsService.trackCollectionEntry('navbar');
                       toggleMobileMenu();
                     }}
                     sx={{

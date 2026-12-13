@@ -15,6 +15,7 @@ import { httpsCallable } from 'firebase/functions';
 import { firestore, functions } from '../firebase';
 import { EmployeeClaims } from '../utils/firebaseClaims';
 import { useUserClaims } from './useUserClaims';
+import { isMockApiEnabled } from '../mockApi/config';
 
 export interface Employee {
   uid: string;
@@ -96,6 +97,22 @@ export const useEmployees = (options: UseEmployeesOptions = {}): UseEmployeesRet
     try {
       setLoading(true);
       setError(null);
+
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        const data = await mockApi.listEmployees({
+          filters: newFilters,
+          pageSize,
+          afterUid: reset ? null : lastDoc?.id ?? null,
+          orderByField,
+          orderDirection,
+        });
+        setEmployees(current => (reset ? data.employees : [...current, ...data.employees]));
+        setHasMore(data.hasMore);
+        setTotalCount(data.totalCount);
+        setLastDoc(data.employees.length ? ({ id: data.lastDocId } as any) : null);
+        return;
+      }
 
       // TEMPORARY: Skip permission check for debugging
       if (!claims) {
@@ -202,6 +219,16 @@ export const useEmployees = (options: UseEmployeesOptions = {}): UseEmployeesRet
     try {
       setLoading(true);
       setError(null);
+
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        const data = await mockApi.listEmployees({ filters: { ...currentFilters, searchTerm }, pageSize: 500 });
+        setEmployees(data.employees);
+        setTotalCount(data.totalCount);
+        setHasMore(false);
+        setLastDoc(null);
+        return;
+      }
 
       // Use Cloud Functions to search employees
       const result = await searchEmployeesFunction({

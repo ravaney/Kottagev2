@@ -1,0 +1,58 @@
+{
+  "perk-001": {
+    "partnerId": "coral-cay-coffee",
+    "partnerName": "Coral Cay Coffee",
+    "partnerCategory": "Café",
+    "city": "Montego Bay",
+    "parish": "St James",
+    "title": "Free medium coffee",
+    "description": "Any medium hot or iced coffee, on the house, when you show your Blue Kottage perk at the counter.",
+    "terms": [
+      "One perk per person, per visit",
+      "Dine-in only",
+      "Not valid with other promotions"
+    ],
+    "image": "/images/mobay.png",
+    "validFrom": 1796083200000,
+    "validTo": 1830211200000,
+    "claimLimit": 120,
+    "claimsUsed": 0,
+    "active": true
+  },
+  "perk-002": {
+    "partnerId": "salt-and-pepper-kitchen",
+    "partnerName": "Salt & Pepper Kitchen",
+    "partnerCategory": "Restaurant",
+    "city": "Kingston",
+    "parish": "St Andrew",
+    "title": "Free appetiser with any main",
+    "description": "Order any main course and the kitchen sends out an appetiser of the day.",
+    "terms": [
+      "Available for lunch and dinner",
+      "One appetiser per table",
+      "Show the perk before ordering"
+    ],
+    "image": "/frenchman.jpg",
+    "validFrom": 1796083200000,
+    "validTo": 1830211200000,
+    "claimLimit": 200,
+    "claimsUsed": 0,
+    "active": true
+  },
+  "perk-003": {
+    "partnerId": "blue-mountain-roasters",
+    "partnerName": "Blue Mountain Roasters",
+    "partnerCategory": "Café",
+    "city": "Newcastle",
+    "parish": "St Andrew",
+    "title": "20% off any bag of beans",
+    "description": "Take home freshly roasted Blue Mountain beans at 20% off at the roastery counter.",
+    "terms": ["Retail bags only", "Maximum two bags per claim"],
+    "image": "/bluemountain.jpg",
+    "validFrom": 1796083200000,
+    "validTo": 1830211200000,
+    "claimLimit": 80,
+    "claimsUsed": 0,
+    "active": true
+  }
+}

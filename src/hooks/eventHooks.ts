@@ -6,6 +6,7 @@ import {
   uploadBytes,
 } from 'firebase/storage';
 import { auth, database, storage } from '../firebase';
+import { isMockApiEnabled } from '../mockApi/config';
 
 export type EventCategory =
   | 'Music'
@@ -23,6 +24,9 @@ export type EventStatus = 'published' | 'draft' | 'sold_out' | 'cancelled';
 export type EventSource = 'sample' | 'database';
 
 export interface EventVenue {
+  latitude?: number;
+  longitude?: number;
+  locationPrecision?: 'exact' | 'area';
   name: string;
   city: string;
   parish: string;
@@ -37,14 +41,13 @@ export interface EventTicketTier {
   perks: string[];
 }
 
-export interface EventCoupon {
-  code: string;
-  description: string;
-  discountText: string;
-  expiresAt: string;
+export interface EventDetailContent {
+  schedule?: { startsAt: string; title: string; description: string }[];
+  included?: string[];
+  helpfulDetails?: { label: string; text: string }[];
 }
 
-export interface EventRecord {
+export interface EventRecord extends EventDetailContent {
   id: string;
   title: string;
   summary: string;
@@ -55,6 +58,7 @@ export interface EventRecord {
   endDate: string;
   category: EventCategory;
   status: EventStatus;
+  hiddenFromGuests?: boolean;
   featured: boolean;
   badge?: string;
   organizer: string;
@@ -63,7 +67,8 @@ export interface EventRecord {
   perks: string[];
   lineup: string[];
   ticketTiers: EventTicketTier[];
-  coupon?: EventCoupon;
+  /** Optional stored currency; legacy listings do not establish a currency. */
+  currency?: string;
   ticketUrl?: string;
   website?: string;
   createdAt: string;
@@ -87,6 +92,7 @@ export interface EventInput {
   endDate: string;
   category: EventCategory;
   status: EventStatus;
+  hiddenFromGuests?: boolean;
   featured: boolean;
   badge?: string;
   organizer: string;
@@ -95,7 +101,6 @@ export interface EventInput {
   perks: string[];
   lineup: string[];
   ticketTiers: EventTicketTier[];
-  coupon?: EventCoupon;
   ticketUrl?: string;
   website?: string;
 }
@@ -179,7 +184,6 @@ const normalizeEvent = (
   source: EventSource
 ): EventRecord => {
   const venue = (raw.venue as Partial<EventVenue> | undefined) || {};
-  const coupon = (raw.coupon as Partial<EventCoupon> | undefined) || undefined;
   const images = normalizeEventImageUrls(raw);
   const primaryImage = images[0] || '';
   const ticketTiers = toArray<Partial<EventTicketTier>>(raw.ticketTiers).map(
@@ -205,10 +209,26 @@ const normalizeEvent = (
     endDate: raw.endDate || raw.startDate || new Date().toISOString(),
     category: (raw.category as EventCategory) || 'Culture',
     status: (raw.status as EventStatus) || 'draft',
+    hiddenFromGuests: raw.hiddenFromGuests === true,
     featured: Boolean(raw.featured),
     badge: typeof raw.badge === 'string' ? raw.badge : undefined,
     organizer: raw.organizer || 'Blue Kottage Events',
     venue: {
+      ...(typeof venue.latitude === 'number' &&
+      Number.isFinite(venue.latitude) &&
+      Math.abs(venue.latitude) <= 90 &&
+      typeof venue.longitude === 'number' &&
+      Number.isFinite(venue.longitude) &&
+      Math.abs(venue.longitude) <= 180
+        ? {
+            latitude: venue.latitude,
+            longitude: venue.longitude,
+            locationPrecision:
+              venue.locationPrecision === 'area'
+                ? ('area' as const)
+                : ('exact' as const),
+          }
+        : {}),
       name: venue.name || 'Venue TBA',
       city: venue.city || 'Jamaica',
       parish: venue.parish || 'Jamaica',
@@ -221,15 +241,41 @@ const normalizeEvent = (
     lineup: Array.isArray(raw.lineup)
       ? (raw.lineup.filter(Boolean) as string[])
       : [],
-    ticketTiers,
-    coupon: coupon
-      ? {
-          code: coupon.code || '',
-          description: coupon.description || '',
-          discountText: coupon.discountText || '',
-          expiresAt: coupon.expiresAt || raw.endDate || raw.startDate || '',
-        }
+    schedule: Array.isArray(raw.schedule)
+      ? raw.schedule
+          .filter(
+            item =>
+              item &&
+              typeof item.title === 'string' &&
+              typeof item.startsAt === 'string' &&
+              Number.isFinite(Date.parse(item.startsAt))
+          )
+          .map(item => ({
+            startsAt: item.startsAt,
+            title: item.title,
+            description:
+              typeof item.description === 'string' ? item.description : '',
+          }))
       : undefined,
+    included: Array.isArray(raw.included)
+      ? raw.included.filter(
+          (item): item is string => typeof item === 'string' && !!item.trim()
+        )
+      : undefined,
+    helpfulDetails: Array.isArray(raw.helpfulDetails)
+      ? raw.helpfulDetails
+          .filter(
+            item =>
+              item &&
+              typeof item.label === 'string' &&
+              typeof item.text === 'string'
+          )
+          .map(item => ({ label: item.label, text: item.text }))
+      : undefined,
+    ticketTiers,
+    ...(typeof raw.currency === 'string' && /^[A-Z]{3}$/.test(raw.currency)
+      ? { currency: raw.currency }
+      : {}),
     ticketUrl: raw.ticketUrl || undefined,
     website: raw.website || undefined,
     createdAt: raw.createdAt || new Date().toISOString(),
@@ -249,30 +295,27 @@ const sortEvents = (events: EventRecord[]) =>
   );
 
 const fetchDatabaseEvents = async (): Promise<EventRecord[]> => {
-  try {
-    const dbRef = ref(database, 'events');
-
-    const snapshot = await get(dbRef);
-
-    if (!snapshot.exists()) {
-      return [];
-    }
-
-    const rawEvents = snapshot.val();
-
-    const events = Object.entries(rawEvents || {}).map(([eventId, raw]) => {
-      return normalizeEvent(eventId, raw as Partial<EventRecord>, 'database');
-    });
-
-    return events;
-  } catch (error) {
-    if (error instanceof Error) {
-    }
+  const snapshot = await get(ref(database, 'events'));
+  if (!snapshot.exists()) {
     return [];
   }
+
+  return Object.entries(snapshot.val()).map(([eventId, raw]) =>
+    normalizeEvent(eventId, raw as Partial<EventRecord>, 'database')
+  );
 };
 
+export const isEventPublic = (
+  event: Pick<EventRecord, 'status' | 'hiddenFromGuests'>
+) =>
+  !event.hiddenFromGuests &&
+  (event.status === 'published' || event.status === 'sold_out');
+
 const fetchEvents = async (): Promise<EventRecord[]> => {
+  if (isMockApiEnabled()) {
+    const { mockApi } = await import('../mockApi');
+    return sortEvents(await mockApi.listEvents());
+  }
   const databaseEvents = await fetchDatabaseEvents();
   const sorted = sortEvents(databaseEvents);
   return sorted;
@@ -289,9 +332,7 @@ const filterEvents = (
   let filtered = [...events];
 
   if (!includeDrafts) {
-    filtered = filtered.filter(
-      event => event.status === 'published' || event.status === 'sold_out'
-    );
+    filtered = filtered.filter(isEventPublic);
   }
 
   if (upcomingOnly) {
@@ -317,16 +358,13 @@ export const useEventById = (
   includeDrafts = false
 ) =>
   useQuery({
-    queryKey: [...eventQueryKey, 'detail', eventId, includeDrafts],
+    // Share the canonical inventory with the Events workspace; select per observer.
+    queryKey: [...eventQueryKey, { upcomingOnly: false }],
     queryFn: fetchEvents,
     enabled: !!eventId,
     select: data =>
       data.find(
-        event =>
-          event.id === eventId &&
-          (includeDrafts ||
-            event.status === 'published' ||
-            event.status === 'sold_out')
+        event => event.id === eventId && (includeDrafts || isEventPublic(event))
       ) || null,
   });
 
@@ -350,7 +388,12 @@ export const useAddEvent = () => {
         createdBy: auth?.currentUser?.uid || 'admin',
         source: 'database',
       };
-      await set(ref(database, `events/${eventId}`), payload);
+      await set(
+        ref(database, `events/${eventId}`),
+        Object.fromEntries(
+          Object.entries(payload).filter(([, value]) => value !== undefined)
+        )
+      );
       return eventId;
     },
     onSuccess: () => {
@@ -383,13 +426,16 @@ export const useUpdateEvent = () => {
         delete normalizedUpdates.image;
       }
       await update(ref(database, `events/${eventId}`), {
-        ...normalizedUpdates,
+        ...Object.fromEntries(
+          Object.entries(normalizedUpdates).map(([key, value]) => [
+            key,
+            value ?? null,
+          ])
+        ),
         updatedAt: new Date().toISOString(),
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['events'] });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: eventQueryKey }),
   });
 };
 
