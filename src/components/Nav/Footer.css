@@ -1,0 +1,21 @@
+.bk-site-footer { background: #0c2335; color: #fff; padding: 48px 0 22px; }
+.bk-footer-content { max-width: 1180px; margin-inline: auto; font-family: 'Inter', 'Segoe UI', sans-serif; }
+.bk-footer-main { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 40px; padding-bottom: 38px; }
+.bk-footer-brand img { display: block; width: 190px; height: 54px; object-fit: contain; object-position: left; margin: -8px 0 12px; }
+.bk-footer-brand .MuiTypography-root { font: 400 15px/1.7 'Inter', 'Segoe UI', sans-serif; color: #b9cdd8; margin: 0 0 18px; }
+.bk-footer-content a { text-decoration: none; }
+.bk-footer-discover-link { display: inline-flex; gap: 8px; align-items: center; font-size: 12px; font-weight: 600; color: #bce5dd; }
+.bk-footer-link-group { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; }
+.bk-footer-link-group h2 { margin: 0 0 4px; font: 600 13px/1.4 'Inter', 'Segoe UI', sans-serif; color: #fff; }
+.bk-footer-link-group a { color: #b9cdd8; font-size: 12px; line-height: 1.5; }
+.bk-footer-link-group a:hover, .bk-footer-discover-link:hover { color: #fff; }
+.bk-footer-top { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #ffffff30; border-radius: 50%; color: #d2e7ec; }
+.bk-footer-top svg { font-size: 19px; }
+.bk-footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid #ffffff1c; padding-top: 22px; font-size: 10px; line-height: 1.7; color: #9eb5c4; }
+.bk-footer-content a:focus-visible { outline: 2px solid #bce5dd; outline-offset: 5px; }
+@media (max-width: 699px) {
+  .bk-footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+  .bk-footer-brand { grid-column: 1 / -1; }
+  .bk-footer-top { display: none; }
+  .bk-footer-bottom { flex-direction: column; align-items: flex-start; gap: 4px; }
+}

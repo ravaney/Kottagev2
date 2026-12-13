@@ -3,6 +3,8 @@ export type BoundaryGeometry = { type: 'Polygon'; coordinates: Position[][] } | 
 export interface BoundaryFeature { type: 'Feature'; properties: Record<string, unknown>; geometry: BoundaryGeometry; }
 export interface BoundaryZoneArea { featureIds: string[]; geometry: BoundaryGeometry; opacity?: number; }
 export interface BoundaryCollection { type: 'FeatureCollection'; features: BoundaryFeature[]; }
+/** Axis-aligned box in projected map units. */
+export interface MapBounds { minX: number; minY: number; maxX: number; maxY: number; }
 /** A local buffer around real boundary segments, clipped to one feature by the renderer. */
 export interface BoundaryBand { featureId: string; lines: Position[][]; widthKm: number; referenceLatitude: number; opacity?: number; }
 const mercator = ([longitude, latitude]: Position): [number, number] => {
@@ -33,6 +35,28 @@ export function createBoundaryProjection(data: BoundaryCollection, width = 1000,
   return { project, linePath, geometryPath, valid,
     kilometersToPixels: (km: number, latitude: number) => km * scale / (6371 * Math.cos(latitude * Math.PI / 180)),
   };
+}
+
+export function mergeMapBounds(first: MapBounds | null, second: MapBounds | null): MapBounds | null {
+  if (!first) return second;
+  if (!second) return first;
+  return {
+    minX: Math.min(first.minX, second.minX),
+    minY: Math.min(first.minY, second.minY),
+    maxX: Math.max(first.maxX, second.maxX),
+    maxY: Math.max(first.maxY, second.maxY),
+  };
+}
+
+/** Projected bounds of every ring, including holes and islands. */
+export function geometryBounds(geometry: BoundaryGeometry, project: (position: Position) => number[]): MapBounds | null {
+  let bounds: MapBounds | null = null;
+  (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates).forEach(polygon =>
+    polygon.forEach(ring => ring.forEach(position => {
+      const [x, y] = project(position);
+      bounds = mergeMapBounds(bounds, { minX: x, minY: y, maxX: x, maxY: y });
+    })));
+  return bounds;
 }
 
 export function projectBoundaries(data: BoundaryCollection, width = 1000, height = 460, padding = 28) {

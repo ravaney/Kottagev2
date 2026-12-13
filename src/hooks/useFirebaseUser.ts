@@ -2,6 +2,8 @@ import { useQuery, UseQueryResult, useQueryClient } from '@tanstack/react-query'
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { useEffect } from 'react';
 import { auth } from '../firebase';
+import { isMockApiEnabled } from '../mockApi/config';
+import { mockAdminUser } from '../mockApi/session';
 
 const getFirebaseUser = (): Promise<User | null> => {
   return new Promise((resolve) => {
@@ -24,7 +26,7 @@ export const useFirebaseUser = (): UseQueryResult<User | null> => {
 
   return useQuery({
     queryKey: ['firebaseUser'],
-    queryFn: getFirebaseUser,
+    queryFn: async () => (isMockApiEnabled() ? mockAdminUser : getFirebaseUser()),
     staleTime: Infinity,
     refetchOnWindowFocus: false,
 

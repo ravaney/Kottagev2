@@ -4,6 +4,11 @@ import { useEffect } from 'react';
 
 // Analytics service for tracking user interactions
 export class AnalyticsService {
+  /** Collection entries use the existing pipeline without incrementing property click counters. */
+  public trackCollectionEntry(source: 'navbar' | 'promo' | 'featured' | 'footer'): void {
+    void this.trackInteraction({ propertyId: 'collection', action: 'collection_entry',
+      metadata: { entrySource: source, destination: '/collection', deviceType: this.getDeviceType() } });
+  }
   // Track completed booking
   public trackBookingCompleted(
     propertyId: string,

@@ -1,651 +1,812 @@
-import React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   Box,
-  Card,
-  CardContent,
+  Button,
   Chip,
   Container,
-  InputAdornment,
+  Drawer,
   MenuItem,
-  Stack,
+  Select,
+  Skeleton,
   TextField,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
-import Grid from '@mui/material/GridLegacy';
-import { Search } from '@mui/icons-material';
-import { getEventPrimaryImage, useEvents } from '../../hooks/eventHooks';
-import PillButton from '../common/PillButton';
+import {
+  ArrowForward,
+  CalendarMonthOutlined,
+  Close,
+  ExpandMore,
+  MenuOutlined,
+  PlaceOutlined,
+  Search,
+  TuneOutlined,
+} from '@mui/icons-material';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { isEventPublic, useEvents } from '../../hooks/eventHooks';
+import {
+  compareUpcomingEvents,
+  datePresets,
+  discoveryCategories,
+  discoveryDateRange,
+  emptyDiscoveryFilters,
+  matchesDiscoveryFilters,
+  readDiscoveryFilters,
+} from './eventBrowse';
+import type { DiscoveryFilters } from './eventBrowse';
 import EventCard from './EventCard';
+import { DatePresetField, EventDateFields } from './EventDiscoverySearch';
+import { EventDestinations, EventRelatedStays } from './EventDiscoverySections';
+import './EventsPage.css';
+import { BuzzDiscussionContext, IslandBuzzDock } from './IslandBuzz';
+import { EventSelectionContext } from './EventSelectionContext';
+import EventDetailPage from './EventDetailPage';
+import {
+  EventsDiscoveryRail,
+  FeaturedEventCarousel,
+  ExploreByVibe,
+} from './EventsWorkspaceParts';
+import './EventsWorkspace.css';
 
-const quickLinks = [
-  'This weekend',
-  'Trending now',
-  'Beach events',
-  'Food experiences',
-  'Nightlife',
-];
-
-const categoriesPreview = [
-  'Coastal Escapes',
-  'Live Music',
-  'Dining',
-  'Wellness',
-  'Culture',
-  'Nightlife',
-];
-
-function SectionHeading({
-  eyebrow,
-  title,
-  copy,
-}: {
-  eyebrow: string;
-  title: string;
-  copy?: string;
-}) {
-  return (
-    <Box sx={{ mb: 4 }}>
-      <Typography
-        sx={{
-          fontSize: '0.7rem',
-          fontWeight: 700,
-          letterSpacing: '0.24em',
-          textTransform: 'uppercase',
-          color: '#78716c',
-        }}
-      >
-        {eyebrow}
-      </Typography>
-
-      <Typography
-        sx={{
-          mt: 1.25,
-          fontSize: { xs: '2.3rem', md: '3.2rem' },
-          fontWeight: 600,
-          lineHeight: 0.98,
-          letterSpacing: '-0.04em',
-          color: '#1c1917',
-        }}
-      >
-        {title}
-      </Typography>
-
-      {copy ? (
-        <Typography
-          sx={{
-            mt: 2,
-            maxWidth: 760,
-            fontSize: '1rem',
-            lineHeight: 1.95,
-            color: '#57534e',
-          }}
-        >
-          {copy}
-        </Typography>
-      ) : null}
-    </Box>
-  );
-}
+const pageSize = 8;
 
 export default function EventsPage() {
   const {
     data: events = [],
     isLoading,
     error,
+    refetch,
   } = useEvents({ upcomingOnly: false });
+  const [params, setParams] = useSearchParams();
+  const { eventId: routeEventId } = useParams();
+  const navigate = useNavigate();
+  const filters = readDiscoveryFilters(params);
+  const signature = params.toString();
+  const [limit, setLimit] = useState(pageSize);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(false);
+  const [navSection, setNavSection] = useState('');
+  const centerRef = useRef<HTMLElement | null>(null);
+  const [buzzEvent, setBuzzEvent] = useState('');
+  const [selectedEvent, setSelectedEvent] = useState(routeEventId || '');
+  useEffect(() => {
+    setSelectedEvent(routeEventId || '');
+  }, [routeEventId]);
+  const browsingPosition = useRef(0);
+  const browsingFocus = useRef<HTMLElement | null>(null);
+  const detailRef = useRef<HTMLElement | null>(null);
+  const openEvent = (id: string) => {
+    if (!selectedEvent) {
+      browsingPosition.current = centerRef.current?.scrollTop || 0;
+      browsingFocus.current = document.activeElement as HTMLElement;
+    }
+    setSelectedEvent(id);
+    if (routeEventId && routeEventId !== id)
+      navigate(`/Events/${encodeURIComponent(id)}`);
+    requestAnimationFrame(() => {
+      if (centerRef.current) centerRef.current.scrollTop = 0;
+      detailRef.current?.focus({ preventScroll: true });
+    });
+  };
+  const closeEvent = () => {
+    setSelectedEvent('');
+    if (routeEventId) {
+      const next = new URLSearchParams(params);
+      next.delete('tab');
+      next.delete('buzz');
+      navigate({ pathname: '/Events', search: next.toString() });
+    }
+    requestAnimationFrame(() => {
+      if (centerRef.current)
+        centerRef.current.scrollTop = browsingPosition.current;
+      browsingFocus.current?.focus({ preventScroll: true });
+    });
+  };
+  const [buzzExpanded, setBuzzExpanded] = useState(() => {
+    try {
+      return localStorage.getItem('bk-buzz-redesign-expanded') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('bk-buzz-redesign-expanded', String(buzzExpanded));
+    } catch {}
+  }, [buzzExpanded]);
+  useEffect(() => {
+    if (params.get('buzz')) setBuzzExpanded(true);
+  }, [params]);
+  const resultsRef = useRef<HTMLElement | null>(null);
+  const theme = useTheme();
+  const mobile = useMediaQuery(theme.breakpoints.down('md'));
+  const compactNav = useMediaQuery(
+    '(min-width: 900px) and (max-width: 1439px)'
+  );
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const now = Date.now();
+  useEffect(() => setLimit(pageSize), [signature]);
 
-  const [searchTerm, setSearchTerm] = React.useState('');
-  const [selectedCategory, setSelectedCategory] = React.useState('All');
-  const [selectedParish, setSelectedParish] = React.useState('All');
-
-  const categories = [
-    'All',
-    ...Array.from(new Set(events.map(event => event.category))),
-  ];
-
-  const parishes = [
-    'All',
-    ...Array.from(new Set(events.map(event => event.venue.parish))),
-  ];
-
-  const featuredEvents = events.filter(event => event.featured).slice(0, 2);
-
-  const filteredEvents = events.filter(event => {
-    const matchesSearch =
-      !searchTerm ||
+  const update = (patch: Partial<DiscoveryFilters>) => {
+    const next = { ...filters, ...patch };
+    const search = new URLSearchParams(params);
+    (Object.keys(emptyDiscoveryFilters) as (keyof DiscoveryFilters)[]).forEach(
+      key => {
+        search.delete(key);
+        if ((key === 'from' || key === 'to') && next.date !== 'custom') return;
+        if (next[key] && next[key] !== emptyDiscoveryFilters[key])
+          search.set(key, next[key]);
+      }
+    );
+    if (routeEventId)
+      navigate({ pathname: '/Events', search: search.toString() });
+    else setParams(search, { replace: true, preventScrollReset: true });
+  };
+  const reveal = () => {
+    resultsRef.current?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    resultsRef.current?.focus({ preventScroll: true });
+  };
+  const reset = () => update(emptyDiscoveryFilters);
+  const upcoming = events
+    .filter(
+      event =>
+        isEventPublic(event) &&
+        Number.isFinite(Date.parse(event.startDate)) &&
+        Date.parse(event.endDate) >= now
+    )
+    .sort(compareUpcomingEvents);
+  const weekendFilters = { ...emptyDiscoveryFilters, date: 'weekend' };
+  const weekend = upcoming
+    .filter(event => matchesDiscoveryFilters(event, weekendFilters, now))
+    .sort(
+      (a, b) =>
+        Number(b.featured) - Number(a.featured) || compareUpcomingEvents(a, b)
+    )
+    .slice(0, 3);
+  const weekendIds = new Set(weekend.map(event => event.id));
+  const locations = Array.from(
+    new Set(
       [
-        event.title,
-        event.summary,
-        event.venue.city,
-        event.venue.parish,
-        event.tags.join(' '),
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
+        ...upcoming.flatMap(event => [event.venue?.city, event.venue?.parish]),
+        filters.location,
+      ].filter((value): value is string => !!value)
+    )
+  ).sort();
+  const hasFilters =
+    !!filters.q ||
+    !!filters.location ||
+    filters.category !== 'all' ||
+    filters.date !== 'any' ||
+    filters.price !== 'any';
+  const matched = upcoming
+    .filter(event => matchesDiscoveryFilters(event, filters, now))
+    .sort(
+      (a, b) =>
+        (filters.sort === 'featured'
+          ? Number(b.featured) - Number(a.featured)
+          : 0) || compareUpcomingEvents(a, b)
+    );
+  const otherEvents = matched.filter(event => !weekendIds.has(event.id));
+  const allView = params.get('view') === 'all' || hasFilters;
+  const featuredEvents = upcoming.filter(event => event.featured).slice(0, 5);
+  const carouselEvents = featuredEvents.length
+    ? featuredEvents
+    : upcoming.slice(0, 1);
+  const carouselIds = new Set(carouselEvents.map(event => event.id));
+  const spotlightEvents = upcoming
+    .filter(event => !carouselIds.has(event.id))
+    .slice(0, 2);
+  const excludesWeekend = !allView && !hasFilters && otherEvents.length >= 4;
+  const results = excludesWeekend ? otherEvents : matched;
+  const invalidDates =
+    filters.date === 'custom' && discoveryDateRange(filters, now) === undefined;
+  const applied = [
+    ...(filters.q
+      ? [{ label: `Search: ${filters.q}`, clear: () => update({ q: '' }) }]
+      : []),
+    ...(filters.location
+      ? [{ label: filters.location, clear: () => update({ location: '' }) }]
+      : []),
+    ...(filters.category !== 'all'
+      ? [
+          {
+            label: discoveryCategories.find(
+              item => item.key === filters.category
+            )!.label,
+            clear: () => update({ category: 'all' }),
+          },
+        ]
+      : []),
+    ...(filters.date !== 'any'
+      ? [
+          {
+            label:
+              filters.date === 'custom'
+                ? `${filters.from || 'Start'} - ${filters.to || 'End'}`
+                : datePresets.find(item => item.key === filters.date)!.label,
+            clear: () => update({ date: 'any', from: '', to: '' }),
+          },
+        ]
+      : []),
+    ...(filters.price !== 'any'
+      ? [
+          {
+            label: filters.price === 'free' ? 'Free events' : 'Paid events',
+            clear: () => update({ price: 'any' }),
+          },
+        ]
+      : []),
+  ];
+  const refinements = (
+    <>
+      <DatePresetField filters={filters} update={update} />
+      <TextField
+        size="small"
+        select
+        fullWidth
+        label="Entry"
+        value={filters.price}
+        onChange={event => update({ price: event.target.value })}
+      >
+        <MenuItem value="any">Any price</MenuItem>
+        <MenuItem value="free">Free events</MenuItem>
+        <MenuItem value="paid">Paid events</MenuItem>
+      </TextField>
+      <TextField
+        size="small"
+        select
+        fullWidth
+        label="Sort"
+        value={filters.sort}
+        onChange={event => update({ sort: event.target.value })}
+      >
+        <MenuItem value="soonest">Soonest first</MenuItem>
+        <MenuItem value="featured">Featured first</MenuItem>
+      </TextField>
+      <EventDateFields filters={filters} update={update} prefix="Filter " />
+    </>
+  );
 
-    const matchesCategory =
-      selectedCategory === 'All' || event.category === selectedCategory;
-
-    const matchesParish =
-      selectedParish === 'All' || event.venue.parish === selectedParish;
-
-    return matchesSearch && matchesCategory && matchesParish;
-  });
-
-  const spotlightEvents = filteredEvents.slice(0, 3);
-  const browseEvents = filteredEvents.slice(3);
-
-  const heroMainImage = featuredEvents[0]
-    ? getEventPrimaryImage(featuredEvents[0])
-    : '';
-
-  const heroSecondaryImage = featuredEvents[1]
-    ? getEventPrimaryImage(featuredEvents[1])
-    : '';
-
-  const month = new Date().toLocaleString('default', {
-    month: 'long',
-    year: 'numeric',
-  });
-
-  return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        backgroundColor: '#f5f1ea',
-        color: '#1c1917',
-        pb: 10,
+  const showAll = () => {
+    const next = new URLSearchParams(params);
+    next.set('view', 'all');
+    if (routeEventId)
+      navigate({ pathname: '/Events', search: next.toString() });
+    else setParams(next, { preventScrollReset: true });
+    setSelectedEvent('');
+    requestAnimationFrame(reveal);
+  };
+  const showDiscover = () => {
+    const next = new URLSearchParams(params);
+    next.delete('view');
+    (Object.keys(emptyDiscoveryFilters) as (keyof DiscoveryFilters)[]).forEach(
+      key => next.delete(key)
+    );
+    if (routeEventId)
+      navigate({ pathname: '/Events', search: next.toString() });
+    else setParams(next, { preventScrollReset: true });
+    setSelectedEvent('');
+    if (centerRef.current) centerRef.current.scrollTop = 0;
+  };
+  const rail = (
+    <EventsDiscoveryRail
+      allView={allView}
+      filters={filters}
+      locations={locations}
+      onDiscover={() => {
+        showDiscover();
+        setNavOpen(false);
       }}
-    >
-      <Box
-        sx={{
-          borderBottom: '1px solid rgba(0,0,0,0.05)',
-          backgroundColor: '#ece4d8',
+      onAll={() => {
+        showAll();
+        setNavOpen(false);
+      }}
+      update={patch => {
+        update(patch);
+        setSelectedEvent('');
+        setNavOpen(false);
+        requestAnimationFrame(reveal);
+      }}
+      collapsed={navCollapsed}
+      compact={compactNav && !navOpen}
+      toggleCollapsed={() => {
+        if (compactNav) {
+          setNavCollapsed(false);
+          setNavOpen(true);
+        } else setNavCollapsed(!navCollapsed);
+      }}
+      section={navSection}
+      setSection={setNavSection}
+    />
+  );
+  return (
+    <EventSelectionContext.Provider value={openEvent}>
+      <BuzzDiscussionContext.Provider
+        value={id => {
+          setBuzzEvent(id);
+          setBuzzExpanded(true);
         }}
       >
-        <Container maxWidth="xl" sx={{ py: { xs: 6, md: 8 } }}>
-          <Grid container spacing={4} alignItems="stretch">
-            <Grid item xs={12} lg={6}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  height: '100%',
-                }}
-              >
-                <Box>
-                  <Typography
-                    sx={{
-                      fontSize: '0.7rem',
-                      fontWeight: 700,
-                      letterSpacing: '0.24em',
-                      textTransform: 'uppercase',
-                      color: '#78716c',
-                    }}
-                  >
-                    Jamaica · {month}
-                  </Typography>
-
-                  <Typography
-                    sx={{
-                      mt: 2,
-                      maxWidth: 760,
-                      fontWeight: 600,
-                      lineHeight: 0.94,
-                      letterSpacing: '-0.05em',
-                      color: '#1c1917',
-                      fontSize: {
-                        xs: '3rem',
-                        sm: '4rem',
-                        md: '5rem',
-                        lg: '5.3rem',
-                      },
-                    }}
-                  >
-                    What&apos;s on
-                    <br />
-                    in Jamaica
-                  </Typography>
-
-                  <Typography
-                    sx={{
-                      mt: 3,
-                      maxWidth: 680,
-                      fontSize: '1.05rem',
-                      lineHeight: 2,
-                      color: '#44403c',
-                    }}
-                  >
-                    Discover the events, festivals, and cultural moments worth
-                    shaping your trip around — and see tickets the moment
-                    something feels right.
-                  </Typography>
-                </Box>
-
-                <Stack
-                  direction="row"
-                  spacing={1.2}
-                  useFlexGap
-                  flexWrap="wrap"
-                  sx={{ mt: 4 }}
+        <Box className="events-page ed-page" data-theme={theme.palette.mode}>
+          <div
+            className={`ed-discovery-workspace ew-shell ${buzzExpanded ? 'buzz-expanded' : ''}`}
+            data-nav-collapsed={navCollapsed}
+          >
+            <aside className="ew-navigation">{rail}</aside>
+            <main
+              className={`ed-discovery-main ${selectedEvent ? 'ed-detail-active' : ''}`}
+              ref={centerRef}
+            >
+              {selectedEvent && (
+                <section
+                  className="ed-inline-event"
+                  ref={detailRef}
+                  tabIndex={-1}
+                  aria-label="Event details"
                 >
-                  {categoriesPreview.map(item => (
-                    <Chip
-                      key={item}
-                      sx={{
-                        borderColor: '#d6d3d1',
-                        backgroundColor: 'rgba(255,255,255,0.7)',
-                        color: '#57534e',
-                        fontWeight: 500,
+                  <EventDetailPage
+                    key={selectedEvent}
+                    embeddedEventId={selectedEvent}
+                    canonicalRoute={!!routeEventId}
+                    onBack={closeEvent}
+                  />
+                </section>
+              )}
+              <div hidden={!!selectedEvent}>
+                <header
+                  className={
+                    allView
+                      ? 'ew-discovery-header ew-results-header'
+                      : 'ew-discovery-header'
+                  }
+                >
+                  <div className="ew-mobile-nav">
+                    <Button
+                      size="small"
+                      startIcon={<MenuOutlined />}
+                      onClick={() => {
+                        setNavCollapsed(false);
+                        setNavOpen(true);
                       }}
-                      label={item}
+                    >
+                      Discover events
+                    </Button>
+                  </div>
+                  {allView ? (
+                    <h1 className="ew-results-title">Upcoming events</h1>
+                  ) : (
+                    <div className="ew-hero-row">
+                      <h1 className="ew-hero-title">
+                        Discover the Best Events <br />
+                        <span className="ew-hero-accent">
+                          Across Jamaica.
+                          <svg
+                            className="ew-hero-stroke"
+                            viewBox="0 0 300 16"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                          >
+                            <path d="M3 11c52-7 104-9 156-6 44 2 88 5 138 1" />
+                          </svg>
+                        </span>
+                      </h1>
+                      <p className="ew-supporting">
+                        Music, food, culture, wellness and more &mdash; find
+                        events, experiences and happenings islandwide.
+                      </p>
+                    </div>
+                  )}
+                  <form
+                    className="ew-search-bar"
+                    aria-label="Event discovery search"
+                    onSubmit={e => {
+                      e.preventDefault();
+                      showAll();
+                    }}
+                  >
+                    <div className="ew-search-query">
+                      <Search fontSize="small" />
+                      <input
+                        type="text"
+                        aria-label="Search events"
+                        placeholder="Search events, venues or artists..."
+                        value={filters.q}
+                        onChange={e => update({ q: e.target.value })}
+                      />
+                    </div>
+                    <span className="ew-search-divider" aria-hidden="true" />
+                    <div className="ew-search-field">
+                      <CalendarMonthOutlined fontSize="small" />
+                      <Select
+                        variant="standard"
+                        disableUnderline
+                        value={filters.date}
+                        onChange={e => update({ date: e.target.value })}
+                        inputProps={{ 'aria-label': 'Filter by date' }}
+                        IconComponent={ExpandMore}
+                        className="ew-search-select"
+                      >
+                        {datePresets.map(preset => (
+                          <MenuItem key={preset.key} value={preset.key}>
+                            {preset.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </div>
+                    <span className="ew-search-divider" aria-hidden="true" />
+                    <div className="ew-search-field">
+                      <PlaceOutlined fontSize="small" />
+                      <Select
+                        variant="standard"
+                        disableUnderline
+                        displayEmpty
+                        value={filters.location}
+                        onChange={e => update({ location: e.target.value })}
+                        inputProps={{ 'aria-label': 'Filter by destination' }}
+                        IconComponent={ExpandMore}
+                        className="ew-search-select"
+                      >
+                        <MenuItem value="">Anywhere in Jamaica</MenuItem>
+                        {locations.map(location => (
+                          <MenuItem key={location} value={location}>
+                            {location}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </div>
+                    <Button
+                      type="submit"
+                      variant="contained"
+                      endIcon={<ArrowForward />}
+                      className="ew-search-submit"
+                    >
+                      Find Events
+                    </Button>
+                  </form>
+                </header>
+                <div hidden={allView}>
+                  {isLoading ? (
+                    <Skeleton variant="rounded" height={380} />
+                  ) : (
+                    <FeaturedEventCarousel
+                      events={carouselEvents}
+                      secondaryEvents={spotlightEvents}
+                      onOpen={openEvent}
+                    />
+                  )}
+                  <ExploreByVibe
+                    selected={filters.category}
+                    onSelect={category => {
+                      update({ category });
+                      requestAnimationFrame(reveal);
+                    }}
+                    onViewAll={() => {
+                      setNavCollapsed(false);
+                      setNavSection('vibe');
+                      if (mobile) setNavOpen(true);
+                    }}
+                  />
+                  {(isLoading || error || weekend.length > 0) && (
+                    <Box
+                      component="section"
+                      className="ed-section ed-weekend"
+                      aria-labelledby="weekend-events-heading"
+                    >
+                      <Container maxWidth="xl">
+                        <div className="events-content-width">
+                          <div className="ed-section-heading">
+                            <div>
+                              <Typography
+                                component="h2"
+                                id="weekend-events-heading"
+                              >
+                                Happening this weekend
+                              </Typography>
+                            </div>
+                            <Button
+                              endIcon={<ArrowForward />}
+                              onClick={() => {
+                                update(weekendFilters);
+                                reveal();
+                              }}
+                            >
+                              View all weekend events
+                            </Button>
+                          </div>
+                          {isLoading ? (
+                            <div className="ed-weekend-grid">
+                              {[0, 1, 2].map(key => (
+                                <Skeleton
+                                  key={key}
+                                  variant="rounded"
+                                  height={390}
+                                />
+                              ))}
+                            </div>
+                          ) : error ? (
+                            <Typography color="text.secondary">
+                              Weekend events are temporarily unavailable. Please
+                              retry the event feed below.
+                            </Typography>
+                          ) : (
+                            <div className="ed-weekend-grid">
+                              {weekend.map(event => (
+                                <EventCard
+                                  key={event.id}
+                                  event={event}
+                                  size="featured"
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </Container>
+                    </Box>
+                  )}
+                  <EventDestinations update={update} reveal={reveal} />
+                </div>
+
+                <Box
+                  component="section"
+                  ref={resultsRef}
+                  id="event-list"
+                  tabIndex={-1}
+                  className="ed-section ed-upcoming"
+                  aria-label="Upcoming events"
+                >
+                  <Container maxWidth="xl">
+                    <div className="events-content-width">
+                      <div className="ew-results-meta">
+                        {!allView && (
+                          <Typography component="h2">
+                            Upcoming events
+                          </Typography>
+                        )}
+                        {!isLoading && !error && (
+                          <span role="status">
+                            {results.length}{' '}
+                            {results.length === 1 ? 'event' : 'events'}
+                          </span>
+                        )}
+                        <Button
+                          size="small"
+                          startIcon={<TuneOutlined />}
+                          onClick={() => setDrawerOpen(true)}
+                        >
+                          Filters
+                        </Button>
+                        {hasFilters && (
+                          <Button size="small" onClick={reset}>
+                            Clear filters
+                          </Button>
+                        )}
+                      </div>
+                      {allView && (
+                        <div className="ew-results-vibes">
+                          <ExploreByVibe
+                            compact
+                            selected={filters.category}
+                            onSelect={category =>
+                              update({
+                                category:
+                                  filters.category === category
+                                    ? 'all'
+                                    : category,
+                              })
+                            }
+                          />
+                        </div>
+                      )}
+                      {invalidDates ? (
+                        <Alert severity="info">
+                          Choose a valid start and end date to search this
+                          range.
+                        </Alert>
+                      ) : isLoading ? (
+                        <div
+                          className="events-card-grid"
+                          aria-label="Loading upcoming events"
+                        >
+                          {Array.from({ length: pageSize }, (_, key) => (
+                            <Skeleton
+                              key={key}
+                              variant="rounded"
+                              height={345}
+                            />
+                          ))}
+                        </div>
+                      ) : error ? (
+                        <Alert
+                          severity="warning"
+                          action={
+                            <Button
+                              color="inherit"
+                              onClick={() => void refetch()}
+                            >
+                              Retry
+                            </Button>
+                          }
+                        >
+                          We could not load events right now. Please try again.
+                        </Alert>
+                      ) : !results.length ? (
+                        <div className="events-empty-state">
+                          <TuneOutlined />
+                          <h3>
+                            {hasFilters
+                              ? 'No events found for these filters.'
+                              : 'Your next island moment is on its way.'}
+                          </h3>
+                          <p>
+                            {hasFilters
+                              ? 'Try another date, destination, or category.'
+                              : 'Check back for upcoming events or explore Jamaica while you plan.'}
+                          </p>
+                          <Button variant="outlined" onClick={reset}>
+                            {hasFilters
+                              ? 'Clear filters'
+                              : 'Reset discovery filters'}
+                          </Button>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="events-card-grid">
+                            {results.slice(0, limit).map(event => (
+                              <EventCard key={event.id} event={event} />
+                            ))}
+                          </div>
+                          {limit < results.length && (
+                            <div className="ed-load-more">
+                              <span>
+                                Showing {Math.min(limit, results.length)} of{' '}
+                                {results.length} events
+                              </span>
+                              <Button
+                                variant="outlined"
+                                onClick={() =>
+                                  setLimit(count => count + pageSize)
+                                }
+                              >
+                                Load more events
+                              </Button>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </Container>
+                </Box>
+                <EventRelatedStays location={filters.location} />
+              </div>
+            </main>
+            <IslandBuzzDock
+              detailEventId={selectedEvent}
+              events={events.filter(isEventPublic)}
+              matchedIds={matched.map(event => event.id)}
+              defaultIslandWide
+              contextual={hasFilters}
+              scopeLabel={
+                filters.location ||
+                (filters.category !== 'all'
+                  ? discoveryCategories.find(
+                      item => item.key === filters.category
+                    )!.label
+                  : 'Your discovery filters')
+              }
+              eventId={buzzEvent}
+              setEventId={setBuzzEvent}
+              expanded={buzzExpanded}
+              setExpanded={setBuzzExpanded}
+            />
+          </div>
+          <Drawer
+            anchor="left"
+            open={navOpen}
+            onClose={() => setNavOpen(false)}
+            slotProps={{
+              paper: {
+                sx: { width: 270 },
+                role: 'dialog',
+                'aria-label': 'Event discovery navigation',
+              },
+            }}
+          >
+            <Button startIcon={<Close />} onClick={() => setNavOpen(false)}>
+              Close navigation
+            </Button>
+            {navOpen ? rail : null}
+          </Drawer>
+          <Drawer
+            anchor="right"
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            slotProps={{
+              paper: {
+                sx: { width: { xs: '100%', sm: 380 }, maxWidth: '100%' },
+                role: 'dialog',
+                'aria-modal': true,
+                'aria-labelledby': 'event-filters-title',
+              },
+            }}
+          >
+            <div className="ed-filter-drawer">
+              <div>
+                <Typography
+                  component="h2"
+                  id="event-filters-title"
+                  variant="h6"
+                >
+                  Event filters
+                </Typography>
+                <Button
+                  aria-label="Close event filters"
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <Close />
+                </Button>
+              </div>
+              <TextField
+                size="small"
+                fullWidth
+                select
+                label="Destination"
+                value={filters.location}
+                onChange={event => update({ location: event.target.value })}
+              >
+                <MenuItem value="">Anywhere in Jamaica</MenuItem>
+                {locations.map(location => (
+                  <MenuItem key={location} value={location}>
+                    {location}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                size="small"
+                fullWidth
+                select
+                label="Category"
+                value={filters.category}
+                onChange={e => update({ category: e.target.value })}
+              >
+                {discoveryCategories.map(category => (
+                  <MenuItem key={category.key} value={category.key}>
+                    {category.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+              {applied.length > 0 && (
+                <div className="ed-applied-filters">
+                  {applied.map(item => (
+                    <Chip
+                      key={item.label}
+                      size="small"
+                      label={item.label}
+                      onDelete={item.clear}
                     />
                   ))}
-                </Stack>
-              </Box>
-            </Grid>
-
-            <Grid item xs={12} lg={6}>
-              <Grid container spacing={2} sx={{ height: '100%' }}>
-                <Grid item xs={12} sm={6}>
-                  <Box
-                    sx={{
-                      overflow: 'hidden',
-                      borderRadius: '28px',
-                      minHeight: { xs: 260, sm: 100 },
-                      height: '100%',
-                      backgroundColor: '#d6d3d1',
-                    }}
-                  >
-                    {heroMainImage ? (
-                      <Box
-                        component="img"
-                        src={heroMainImage}
-                        alt={featuredEvents[0]?.title || 'Featured event'}
-                        sx={{
-                          width: '100%',
-                          height: '100%',
-                          minHeight: { xs: 260, sm: 520 },
-                          objectFit: 'cover',
-                          display: 'block',
-                        }}
-                      />
-                    ) : null}
-                  </Box>
-                </Grid>
-
-                <Grid item xs={12} sm={6}>
-                  <Stack spacing={2} sx={{ height: '100%' }}>
-                    <Box
-                      sx={{
-                        overflow: 'hidden',
-                        borderRadius: '28px',
-                        minHeight: 180,
-                        flex: 1,
-                        backgroundColor: '#d6d3d1',
-                      }}
-                    >
-                      {heroSecondaryImage ? (
-                        <Box
-                          component="img"
-                          src={heroSecondaryImage}
-                          alt={featuredEvents[1]?.title || 'Featured event'}
-                          sx={{
-                            width: '100%',
-                            height: '100%',
-                            minHeight: 180,
-                            objectFit: 'cover',
-                            display: 'block',
-                          }}
-                        />
-                      ) : null}
-                    </Box>
-
-                    <Box
-                      sx={{
-                        borderRadius: '28px',
-                        backgroundColor: '#1c1917',
-                        color: 'white',
-                        p: 3,
-                        flex: 1,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Typography
-                        sx={{
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
-                          letterSpacing: '0.22em',
-                          textTransform: 'uppercase',
-                          color: '#a8a29e',
-                        }}
-                      >
-                        Plan around the moment
-                      </Typography>
-
-                      <Typography
-                        sx={{
-                          mt: 2,
-                          fontSize: '1.15rem',
-                          lineHeight: 1.8,
-                          color: 'rgba(255,255,255,0.86)',
-                        }}
-                      >
-                        Start with the atmosphere you want, then move naturally
-                        into dates, places, and tickets without losing the
-                        travel mood.
-                      </Typography>
-                    </Box>
-                  </Stack>
-                </Grid>
-              </Grid>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box>
-
-      <Container maxWidth="xl" sx={{ py: 3 }}>
-        <Card
-          sx={{
-            mt: -6,
-            borderRadius: '24px',
-            backgroundColor: 'rgba(255,255,255,0.88)',
-            boxShadow: '0 14px 40px rgba(0,0,0,0.08)',
-            border: '1px solid rgba(0,0,0,0.05)',
-            backdropFilter: 'blur(12px)',
-          }}
-        >
-          <CardContent sx={{ p: { xs: 2, md: 2.5 } }}>
-            <Stack direction="row" spacing={1.2} useFlexGap flexWrap="wrap">
-              {quickLinks.map(item => (
-                <PillButton
-                  key={item}
-                  sx={{
-                    px: 2.25,
-                    py: 1,
-                    fontSize: '0.88rem',
-                    fontWeight: 600,
-                    color: '#57534e',
-                    borderColor: '#e7e5e4',
-                    backgroundColor: '#fff',
-                    '&:hover': {
-                      borderColor: '#a8a29e',
-                      backgroundColor: '#fff',
-                    },
-                  }}
-                >
-                  {item}
-                </PillButton>
-              ))}
-            </Stack>
-          </CardContent>
-        </Card>
-      </Container>
-
-      <Container maxWidth="xl" sx={{ pt: 2, pb: 3 }}>
-        <SectionHeading
-          eyebrow="Featured experiences"
-          title="Events worth planning a trip around"
-          copy="These are the signature moments shaping the season — the kind of experiences people build weekends, road trips, and long stays around."
-        />
-
-        {featuredEvents.length > 0 ? (
-          <Grid container spacing={3} sx={{ mb: 8 }}>
-            {featuredEvents.map(event => (
-              <Grid item xs={12} md={6} key={event.id}>
-                <EventCard event={event} variant="user" />
-              </Grid>
-            ))}
-          </Grid>
-        ) : null}
-      </Container>
-
-      <Container maxWidth="xl" sx={{ py: 1 }}>
-        <SectionHeading
-          eyebrow="Happening soon"
-          title="Good reasons to be here this week"
-          copy="A tighter, more timely selection for travelers who already know when they’re coming and want the best options fast."
-        />
-
-        {spotlightEvents.length > 0 ? (
-          <Grid container spacing={3} sx={{ mb: 8 }}>
-            {spotlightEvents.map((event, index) => (
-              <Grid
-                item
-                xs={12}
-                md={index === 0 ? 12 : 6}
-                lg={index === 0 ? 6 : 3}
-                key={event.id}
-              >
-                <EventCard event={event} variant="user" />
-              </Grid>
-            ))}
-          </Grid>
-        ) : null}
-      </Container>
-
-      <Container maxWidth="xl" sx={{ py: { xs: 3, md: 4 } }}>
-        <Box
-          sx={{
-            mb: 3,
-            display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
-            justifyContent: 'space-between',
-            alignItems: { xs: 'flex-start', md: 'flex-end' },
-            gap: 2,
-          }}
-        >
-          <SectionHeading
-            eyebrow="Explore more"
-            title="Browse by vibe"
-            copy="Whether you want nightlife, culture, beach energy, or food experiences, start with the mood you want your trip to have."
-          />
-
-          <Stack
-            direction="row"
-            spacing={1}
-            useFlexGap
-            flexWrap="wrap"
-            sx={{ maxWidth: { md: 460 }, justifyContent: { md: 'flex-end' } }}
-          >
-            {categories.map(category => (
-              <PillButton
-                key={category}
-                onClick={() => setSelectedCategory(category)}
-                sx={{
-                  px: 2.25,
-                  py: 1,
-                  fontWeight: 600,
-                  color: selectedCategory === category ? '#fff' : '#57534e',
-                  borderColor:
-                    selectedCategory === category ? '#1c1917' : '#e7e5e4',
-                  backgroundColor:
-                    selectedCategory === category ? '#1c1917' : '#fff',
-                  '&:hover': {
-                    borderColor:
-                      selectedCategory === category ? '#1c1917' : '#a8a29e',
-                    backgroundColor:
-                      selectedCategory === category ? '#1c1917' : '#fff',
-                  },
+                </div>
+              )}
+              {refinements}
+              <Button
+                variant="contained"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  reveal();
                 }}
               >
-                {category}
-              </PillButton>
-            ))}
-          </Stack>
+                Show results
+              </Button>
+              <Button onClick={reset}>Clear filters</Button>
+            </div>
+          </Drawer>
         </Box>
-
-        <Card
-          sx={{
-            mb: 5,
-            borderRadius: '30px',
-            backgroundColor: 'white',
-            boxShadow: '0 18px 40px rgba(15,23,42,0.05)',
-            border: '1px solid rgba(0,0,0,0.05)',
-          }}
-        >
-          <CardContent sx={{ p: { xs: 2, md: 2.5 } }}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} lg={5}>
-                <TextField
-                  fullWidth
-                  value={searchTerm}
-                  onChange={event => setSearchTerm(event.target.value)}
-                  placeholder="Search destination events, experiences, or themes"
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Search sx={{ color: 'text.secondary' }} />
-                      </InputAdornment>
-                    ),
-                  }}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 3,
-                      backgroundColor: '#faf8f3',
-                    },
-                  }}
-                />
-              </Grid>
-
-              <Grid item xs={12} sm={6} lg={3.5}>
-                <TextField
-                  fullWidth
-                  select
-                  label="Category"
-                  value={selectedCategory}
-                  onChange={event => setSelectedCategory(event.target.value)}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 3,
-                      backgroundColor: '#faf8f3',
-                    },
-                  }}
-                >
-                  {categories.map(category => (
-                    <MenuItem key={category} value={category}>
-                      {category}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              </Grid>
-
-              <Grid item xs={12} sm={6} lg={3.5}>
-                <TextField
-                  fullWidth
-                  select
-                  label="Parish"
-                  value={selectedParish}
-                  onChange={event => setSelectedParish(event.target.value)}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 3,
-                      backgroundColor: '#faf8f3',
-                    },
-                  }}
-                >
-                  {parishes.map(parish => (
-                    <MenuItem key={parish} value={parish}>
-                      {parish}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              </Grid>
-            </Grid>
-          </CardContent>
-        </Card>
-
-        {isLoading ? (
-          <Card
-            sx={{
-              borderRadius: 5,
-              border: '1px solid rgba(0,0,0,0.05)',
-              boxShadow: '0 12px 30px rgba(15,23,42,0.05)',
-            }}
-          >
-            <CardContent sx={{ py: 7, textAlign: 'center' }}>
-              <Typography sx={{ color: 'text.secondary' }}>
-                Loading upcoming events...
-              </Typography>
-            </CardContent>
-          </Card>
-        ) : error ? (
-          <Card
-            sx={{
-              borderRadius: 5,
-              border: '1px solid rgba(0,0,0,0.05)',
-              boxShadow: '0 12px 30px rgba(15,23,42,0.05)',
-            }}
-          >
-            <CardContent sx={{ py: 7, textAlign: 'center' }}>
-              <Typography sx={{ color: 'error.main', fontWeight: 700 }}>
-                We couldn&apos;t load events right now.
-              </Typography>
-            </CardContent>
-          </Card>
-        ) : filteredEvents.length === 0 ? (
-          <Card
-            sx={{
-              borderRadius: 5,
-              border: '1px solid rgba(0,0,0,0.05)',
-              boxShadow: '0 12px 30px rgba(15,23,42,0.05)',
-            }}
-          >
-            <CardContent sx={{ py: 7, textAlign: 'center' }}>
-              <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-                No events match those filters.
-              </Typography>
-              <Typography sx={{ color: 'text.secondary' }}>
-                Try another category or parish to widen the list.
-              </Typography>
-            </CardContent>
-          </Card>
-        ) : (
-          <>
-            {browseEvents.length > 0 ? (
-              <Grid container spacing={3}>
-                {browseEvents.map(event => (
-                  <Grid item xs={12} md={6} xl={4} key={event.id}>
-                    <EventCard event={event} variant="user" />
-                  </Grid>
-                ))}
-              </Grid>
-            ) : (
-              <Grid container spacing={3}>
-                {filteredEvents.map(event => (
-                  <Grid item xs={12} md={6} xl={4} key={event.id}>
-                    <EventCard event={event} variant="user" />
-                  </Grid>
-                ))}
-              </Grid>
-            )}
-
-            <Box sx={{ mt: 6, display: 'flex', justifyContent: 'center' }}>
-              <PillButton
-                sx={{
-                  px: 3.5,
-                  py: 1.5,
-                  fontWeight: 700,
-                  color: '#57534e',
-                  borderColor: '#d6d3d1',
-                  backgroundColor: 'transparent',
-                  '&:hover': {
-                    borderColor: '#78716c',
-                    backgroundColor: 'transparent',
-                    color: '#1c1917',
-                  },
-                }}
-              >
-                Explore more events →
-              </PillButton>
-            </Box>
-          </>
-        )}
-      </Container>
-    </Box>
+      </BuzzDiscussionContext.Provider>
+    </EventSelectionContext.Provider>
   );
 }

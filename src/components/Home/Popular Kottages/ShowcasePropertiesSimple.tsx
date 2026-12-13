@@ -1,111 +1,26 @@
-import { Box } from '@mui/system';
-import React from 'react';
-import { KottageWithId } from '../../../hooks/usePropertySearch';
-import { Typography } from '@mui/material';
-import { LocationPin } from '@mui/icons-material';
+import { ArrowForward, ImageOutlined, LocationOnOutlined, StarRounded } from '@mui/icons-material';
+import { Link } from 'react-router-dom';
+import type { KottageWithId } from '../../../hooks/usePropertySearch';
+import { isCollectionProperty } from '../../../utils/collection';
+import CollectionBadge from '../../Collection/CollectionBadge';
 
-type SimpleProps = {
-  kottage: KottageWithId;
-};
-export const ShowcasePropertiesSimple = ({ kottage }: SimpleProps) => {
-  const { highlights = ['Sea views', 'Walk to beach', 'Island vibes'] } =
-    kottage;
-  return (
-    <Box
-      sx={{
-        position: 'relative',
-        width: '100%',
-        height: '100%',
-        minWidth: 0,
-        minHeight: 0,
-        overflow: 'hidden',
-        borderRadius: 2,
-        border: '1px solid grey',
-      }}
-    >
-      <Box
-        sx={{
-          position: 'relative',
-          width: '100%',
-          height: '100%',
-          minWidth: 0,
-          minHeight: 0,
-          overflow: 'hidden',
-        }}
-      >
-        <Box
-          component="img"
-          src={kottage.images[0]}
-          alt="villa anton"
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            display: 'block',
-            width: '100%',
-            height: '100%',
-            maxWidth: '100%',
-            maxHeight: '100%',
-            objectFit: 'cover',
-          }}
-        />
-
-        <Box
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-end',
-            minWidth: 0,
-            overflow: 'hidden',
-            p: 2.5,
-            pl: 5,
-            color: 'white',
-            background:
-              'linear-gradient(to top, rgba(7, 20, 33, 0.9) 0%, rgba(7, 20, 33, 0.55) 48%, transparent 78%)',
-            textShadow: '0 2px 8px rgba(0, 0, 0, 0.7)',
-          }}
-        >
-          <Typography sx={{ color: 'inherit', fontSize: '14px' }}>
-            BLU KOTTAGE COLLECTION
-          </Typography>
-          <Typography
-            sx={{
-              color: 'inherit',
-              fontSize: '38px',
-              lineHeight: 1.1,
-              fontWeight: 400,
-              margin: '6px 0',
-              fontFamily: 'Playfair Display, serif',
-            }}
-          >
-            {kottage.name}
-          </Typography>
-          <Typography sx={{ color: 'inherit' }}>
-            <LocationPin sx={{ color: 'inherit', fontSize: '14px' }} />{' '}
-            {kottage.address.city + ', ' + kottage.address.country}
-          </Typography>
-          <Typography sx={{ color: 'inherit' }}>
-            <span style={{ color: 'gold' }}>★</span> {kottage.rating} • 76
-            reviews
-          </Typography>
-          <Typography
-            sx={{
-              color: 'inherit',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-            }}
-          >
-            {highlights.join(' • ')}
-          </Typography>
-          <Typography sx={{ color: 'inherit', pt: 1 }}>
-            <span>From</span> <strong>$550</strong> / night
-          </Typography>
-        </Box>
-      </Box>
-    </Box>
-  );
+export const ShowcasePropertiesSimple = ({ kottage }: { kottage: KottageWithId }) => {
+  const prices = (kottage.roomTypes || []).filter(room => room.listStatus === 'listed')
+    .map(room => room.pricePerNight).filter(price => Number.isFinite(price) && price > 0);
+  const location = [kottage.address?.city, kottage.address?.state].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(', ') || 'Jamaica';
+  return <Link className="home-stay-card" to={`/Kottages/${encodeURIComponent(kottage.key)}`} state={{ kottage }}>
+    {kottage.images?.[0] ? <img src={kottage.images[0]} alt="" loading="lazy" decoding="async" />
+      : <span className="home-stay-no-photo"><ImageOutlined /><span>View property details</span></span>}
+    <div className="home-stay-topline">
+      {isCollectionProperty(kottage) ? <CollectionBadge /> : <span className="home-stay-tag">ISLAND STAY</span>}
+      {Number.isFinite(kottage.rating) && kottage.rating > 0 && <span className="home-stay-rating"><StarRounded />{kottage.rating.toFixed(1)}</span>}
+    </div>
+    <div className="home-stay-copy">
+      <span className="home-stay-location"><LocationOnOutlined />{location}</span>
+      <h3>{kottage.name}</h3>
+      {kottage.highlights?.length ? <p>{kottage.highlights.slice(0, 3).join(' · ')}</p> : null}
+      <div className="home-stay-bottom"><span>{prices.length ? <>From <strong>${Math.min(...prices).toLocaleString()}</strong><small> / night</small></> : 'View room availability'}</span>
+        <span className="home-stay-arrow" aria-hidden="true"><ArrowForward /></span></div>
+    </div>
+  </Link>;
 };

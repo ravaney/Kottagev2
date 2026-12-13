@@ -33,7 +33,7 @@ const resolveRouteMeta = (pathname: string) => {
     return {
       title: 'Event Details | Blue Kottage',
       description:
-        'View event details, ticket tiers, coupons, and planning information for upcoming Jamaica events.',
+        'View event details, ticket tiers, and planning information for upcoming Jamaica events.',
     };
   }
 
@@ -48,14 +48,18 @@ const resolveRouteMeta = (pathname: string) => {
     };
   }
 
-  if (
-    normalizedPath.startsWith('/MyAccount/TicketsAndCoupons') ||
-    normalizedPath.startsWith('/myaccount/ticketsandcoupons')
-  ) {
+  if (normalizedPath.startsWith('/redeem/')) {
     return {
-      title: 'Tickets & Coupons | Blue Kottage',
+      title: 'Partner Perk Redemption | Blue Kottage',
+      description: 'Partner venues confirm Blue Kottage perk redemptions here.',
+    };
+  }
+
+  if (normalizedPath.startsWith('/myaccount/tickets')) {
+    return {
+      title: 'Tickets & Perks | Blue Kottage',
       description:
-        'View your saved event ticket reservations and coupons in one place on Blue Kottage.',
+        'View your event tickets and redeem partner perks from Island Buzz on Blue Kottage.',
     };
   }
 

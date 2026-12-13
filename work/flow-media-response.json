@@ -1,0 +1,98 @@
+{
+  "mediaShareId": "7f68ff21-78ab-4bf3-91e2-48ef228d870c",
+  "primaryMedia": {
+    "name": "b7e078ab-2e77-4190-90a0-a7937e95be1b",
+    "projectId": "9fd87cd7-fe87-4ef1-bded-9871392c493c",
+    "workflowId": "fe2b9afc-c59f-4a93-9a86-f0f6a62286b5",
+    "mediaMetadata": {
+      "createTime": "2026-12-09T02:34:17.727700Z",
+      "mediaTitle": "Create a 10-second cinematic entertainment show promo in 16:9 landscape format using the supplied reference images.\n\nAn adult Jamaican entertainment presenter enthusiastically introduces a vibrant digital entertainment series. She has a bubbly, playful personality and speaks with a natural Jamaican accent.\n\nShe smiles directly at the camera, using relaxed, expressive hand gestures.\n\nDialogue: \"Hey, Jamaica! Concerts, parties, and everything happening on the entertainment scene. We've got you covered!\"\n\nTransition with a clean editorial camera cut to the closing shot, where she smiles and gives a friendly peace sign.\n\nInclude upbeat instrumental dancehall music, subtle animated background screens, natural facial expressions, accurate lip synchronization and smooth camera movement.\n\nMaintain consistent character appearance, clothing, hairstyle and studio lighting. Extend the background naturally to accommodate the widescreen format.\n\nThe production should feel like a fun, contemporary social media entertainment show, rather than a traditional news broadcast.",
+      "requestData": {
+        "videoGenerationRequestData": {
+          "videoModelControlInput": {
+            "videoResolution": "VIDEO_RESOLUTION_720P"
+          },
+          "videoGenerationImageInputs": [
+            {
+              "imageUsageType": "IMAGE_USAGE_TYPE_START_IMAGE",
+              "mediaId": "e190ce8a-d0f0-47fa-b13e-970005f344f0",
+              "cropCoordinates": {
+                "top": 0.21875,
+                "bottom": 0.78125,
+                "right": 1
+              }
+            }
+          ]
+        },
+        "promptInputs": [
+          {
+            "structuredPrompt": {
+              "parts": [
+                {
+                  "text": "Create a 10-second cinematic entertainment show promo in 16:9 landscape format using the supplied reference images.\n\nAn adult Jamaican entertainment presenter enthusiastically introduces a vibrant digital entertainment series. She has a bubbly, playful personality and speaks with a natural Jamaican accent.\n\nShe smiles directly at the camera, using relaxed, expressive hand gestures.\n\nDialogue: \"Hey, Jamaica! Concerts, parties, and everything happening on the entertainment scene. We've got you covered!\"\n\nTransition with a clean editorial camera cut to the closing shot, where she smiles and gives a friendly peace sign.\n\nInclude upbeat instrumental dancehall music, subtle animated background screens, natural facial expressions, accurate lip synchronization and smooth camera movement.\n\nMaintain consistent character appearance, clothing, hairstyle and studio lighting. Extend the background naturally to accommodate the widescreen format.\n\nThe production should feel like a fun, contemporary social media entertainment show, rather than a traditional news broadcast."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "mediaStatus": {
+        "mediaGenerationStatus": "MEDIA_GENERATION_STATUS_SUCCESSFUL"
+      },
+      "visibility": "PRIVATE",
+      "thumbnailUrl": "https://storage.googleapis.com/ai-sandbox-videofx/image/b7e078ab-2e77-4190-90a0-a7937e95be1b?GoogleAccessId=labs-ai-sandbox-videoserver-prod@system.gserviceaccount.com&Expires=1796805606&Signature=owpiekm3eEvba0vnztkhjoTcBoDIQpPzqce%2F%2BH5bSVKjjWliweSdr2Zo811KaedGunOtXB02uMQI3tTEsJlgmFNGZsWcsHobDzJ6Z9%2BOX3WzAvrtnExotfOwywfcLMY6KU65%2B%2Fy%2BqKv336BcrMLk6PBeu0EOa6%2FOIfhOCn8vQn9IXy3I%2Bkw23rqL940X1uS64%2FldEY1ycHFsDizyVlgbhT47DQVS7cC5fB%2B2Ux42FLB4R0%2BK1xMEsTCon7AlF%2B1PUf871uUBo3SNUZsblHMPSpZ6UefYfsY84OgcchjxsNSR5oGxTpmcAD%2BOHyKdh9XGQhc9JxXPOgVCugybbDSWYQ%3D%3D",
+      "mediaBlobSize": "3057227"
+    },
+    "video": {
+      "generatedVideo": {
+        "seed": 30174,
+        "prompt": "Create a 10-second cinematic entertainment show promo in 16:9 landscape format using the supplied reference images.\n\nAn adult Jamaican entertainment presenter enthusiastically introduces a vibrant digital entertainment series. She has a bubbly, playful personality and speaks with a natural Jamaican accent.\n\nShe smiles directly at the camera, using relaxed, expressive hand gestures.\n\nDialogue: \"Hey, Jamaica! Concerts, parties, and everything happening on the entertainment scene. We've got you covered!\"\n\nTransition with a clean editorial camera cut to the closing shot, where she smiles and gives a friendly peace sign.\n\nInclude upbeat instrumental dancehall music, subtle animated background screens, natural facial expressions, accurate lip synchronization and smooth camera movement.\n\nMaintain consistent character appearance, clothing, hairstyle and studio lighting. Extend the background naturally to accommodate the widescreen format.\n\nThe production should feel like a fun, contemporary social media entertainment show, rather than a traditional news broadcast.",
+        "fifeUrl": "https://flow-content.google/video/b7e078ab-2e77-4190-90a0-a7937e95be1b?Expires=1796805606&KeyName=labs-flow-prod-cdn-key&Signature=eLfg0O9aUnqDVjumjW5ME69qofo",
+        "model": "macaron_cookie_i2v_10s_360p",
+        "baseImageMediaGenerationId": "",
+        "isLooped": false,
+        "aspectRatio": "VIDEO_ASPECT_RATIO_LANDSCAPE"
+      },
+      "dimensions": {
+        "length": "10s"
+      },
+      "operation": {
+        "name": "b7e078ab-2e77-4190-90a0-a7937e95be1b"
+      },
+      "servingUrls": {
+        "gcsUrls": {
+          "videoUrl": "https://flow-content.google/video/b7e078ab-2e77-4190-90a0-a7937e95be1b?Expires=1796805606&KeyName=labs-flow-prod-cdn-key&Signature=eLfg0O9aUnqDVjumjW5ME69qofo",
+          "thumbnailUrl": "https://storage.googleapis.com/ai-sandbox-videofx/image/b7e078ab-2e77-4190-90a0-a7937e95be1b?GoogleAccessId=labs-ai-sandbox-videoserver-prod@system.gserviceaccount.com&Expires=1796805606&Signature=owpiekm3eEvba0vnztkhjoTcBoDIQpPzqce%2F%2BH5bSVKjjWliweSdr2Zo811KaedGunOtXB02uMQI3tTEsJlgmFNGZsWcsHobDzJ6Z9%2BOX3WzAvrtnExotfOwywfcLMY6KU65%2B%2Fy%2BqKv336BcrMLk6PBeu0EOa6%2FOIfhOCn8vQn9IXy3I%2Bkw23rqL940X1uS64%2FldEY1ycHFsDizyVlgbhT47DQVS7cC5fB%2B2Ux42FLB4R0%2BK1xMEsTCon7AlF%2B1PUf871uUBo3SNUZsblHMPSpZ6UefYfsY84OgcchjxsNSR5oGxTpmcAD%2BOHyKdh9XGQhc9JxXPOgVCugybbDSWYQ%3D%3D"
+        }
+      }
+    }
+  },
+  "inputMedia": [
+    {
+      "name": "e190ce8a-d0f0-47fa-b13e-970005f344f0",
+      "projectId": "9fd87cd7-fe87-4ef1-bded-9871392c493c",
+      "workflowId": "b5ef8a4d-28e7-4b83-b0f9-a09512a72e35",
+      "mediaMetadata": {
+        "createTime": "2026-12-09T02:31:51.034337Z",
+        "visibility": "PRIVATE",
+        "thumbnailUrl": "https://flow-content.google/image/e190ce8a-d0f0-47fa-b13e-970005f344f0?Expires=1796805606&KeyName=labs-flow-prod-cdn-key&Signature=F9WPnd-t215smfhkg176UDkHrgM",
+        "mediaBlobSize": "736136"
+      },
+      "image": {
+        "userUploadedImage": {
+          "fifeUrl": "https://flow-content.google/image/e190ce8a-d0f0-47fa-b13e-970005f344f0?Expires=1796805606&KeyName=labs-flow-prod-cdn-key&Signature=F9WPnd-t215smfhkg176UDkHrgM",
+          "aspectRatio": "IMAGE_ASPECT_RATIO_UNSPECIFIED",
+          "mimeType": "image/jpeg"
+        },
+        "dimensions": {
+          "width": 1254,
+          "height": 1254
+        },
+        "servingUrls": {
+          "signedGcsUrl": "https://flow-content.google/image/e190ce8a-d0f0-47fa-b13e-970005f344f0?Expires=1796805606&KeyName=labs-flow-prod-cdn-key&Signature=F9WPnd-t215smfhkg176UDkHrgM"
+        }
+      }
+    }
+  ],
+  "modelDisplayName": "Omni 1.2 Flash"
+}

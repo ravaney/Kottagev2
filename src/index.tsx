@@ -5,6 +5,12 @@ import './index.css';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import App from './App';
 import theme from './theme';
+import { isMockApiEnabled } from './mockApi/config';
+import { seedDemoEventWallet } from './mockApi/demoEventWallet';
+
+if (isMockApiEnabled()) {
+  seedDemoEventWallet();
+}
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement

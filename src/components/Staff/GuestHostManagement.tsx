@@ -1,4 +1,4 @@
-import { AdminPageHeader, StaffPortalOnly } from '../Admin/AdminHeaderContext';
+import { AdminPageWorkspace, AdminPageHeader, StaffPortalOnly } from '../Admin/AdminHeaderContext';
 import React, { useState, useMemo } from 'react';
 import {
   Box,
@@ -378,7 +378,7 @@ export default function GuestHostManagement() {
       </AppBar></StaffPortalOnly>
 
       {/* Page Content */}
-      <Box sx={{ p: 3, flexGrow: 1, backgroundColor: '#f5f5f5' }}>
+      <AdminPageWorkspace sx={{ p: 3, flexGrow: 1, backgroundColor: '#f5f5f5' }}>
         {/* Page Header */}
         <AdminPageHeader title="Guest & Host Management" description="Manage user profiles, handle support requests, and assist with verification issues." eyebrow="STAFF OPERATIONS / GUESTS AND HOSTS" icon="guests-hosts" actions={<IconButton color="inherit" size="small">
             <NotificationsIcon />
@@ -673,7 +673,7 @@ export default function GuestHostManagement() {
             </Box>
           )}
         </Paper>
-      </Box>
+      </AdminPageWorkspace>
 
       {/* Actions Menu */}
       <Menu

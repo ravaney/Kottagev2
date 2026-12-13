@@ -21,6 +21,9 @@ export * from './popularityEngine';
 
 // Import ticket validation functions
 export * from './tickets';
+export * from './eventFinance';
+export * from './islandBuzz';
+export * from './perks';
 
 // Initialize Firebase Admin if not already initialized
 if (admin.apps.length === 0) {

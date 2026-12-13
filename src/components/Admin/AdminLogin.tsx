@@ -14,7 +14,6 @@ import {
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useLogin } from '../../hooks/useLogin';
 import { useUserClaims, useRoleChecker } from '../../hooks/useUserClaims';
-import { Colors } from '../constants';
 import LockIcon from '@mui/icons-material/Lock';
 import PersonIcon from '@mui/icons-material/Person';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
@@ -73,10 +72,10 @@ export default function AdminLogin() {
         alignItems="center"
         justifyContent="center"
         minHeight="100vh"
-        sx={{ backgroundColor: '#f5f5f5' }}
+        sx={{ backgroundColor: 'background.default' }}
       >
         <Paper sx={{ p: 4, textAlign: 'center' }}>
-          <CircularProgress size={40} sx={{ color: Colors.cerulean, mb: 2 }} />
+          <CircularProgress size={40} sx={{ color: 'primary.main', mb: 2 }} />
           <Typography variant="body1" color="text.secondary">
             Verifying administrator credentials...
           </Typography>
@@ -92,21 +91,18 @@ export default function AdminLogin() {
       justifyContent="center"
       minHeight="100vh"
       sx={{
-        background: 'linear-gradient(135deg, #d32f2f 0%, #c62828 100%)',
-        backgroundImage:
-          'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.05"%3E%3Ccircle cx="30" cy="30" r="4"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")',
+        bgcolor: 'background.default',
         padding: 2,
       }}
     >
       <Container maxWidth="sm">
         <Card
           sx={{
-            borderRadius: 3,
-            boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+            borderRadius: 1.5,
             overflow: 'visible',
           }}
         >
-          <CardContent sx={{ p: 4 }}>
+          <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
             <Box textAlign="center" mb={4}>
               <Box
                 component="img"
@@ -118,9 +114,9 @@ export default function AdminLogin() {
                 }}
               />
               <Typography
-                variant="h4"
-                fontWeight={700}
-                color="#d32f2f"
+                component="h1"
+                variant="h1"
+                color="text.primary"
                 gutterBottom
               >
                 Admin Portal
@@ -135,15 +131,16 @@ export default function AdminLogin() {
                   justifyContent: 'center',
                   gap: 1,
                   p: 2,
-                  backgroundColor: '#ffebee',
+                  backgroundColor: 'action.selected',
                   borderRadius: 2,
-                  border: '1px solid #ffcdd2',
+                  border: 1,
+                  borderColor: 'divider',
                 }}
               >
                 <AdminPanelSettingsIcon
-                  sx={{ color: '#d32f2f', fontSize: 20 }}
+                  sx={{ color: 'primary.dark', fontSize: 20 }}
                 />
-                <Typography variant="body2" color="#d32f2f" fontWeight={600}>
+                <Typography variant="body2" color="primary.dark" fontWeight={600}>
                   Administrator credentials required
                 </Typography>
               </Box>
@@ -193,13 +190,7 @@ export default function AdminLogin() {
                 size="large"
                 disabled={isPending}
                 sx={{
-                  backgroundColor: '#d32f2f',
-                  '&:hover': { backgroundColor: '#c62828' },
-                  py: 1.5,
-                  fontSize: '1.1rem',
-                  fontWeight: 600,
-                  textTransform: 'none',
-                  borderRadius: 2,
+                  py: 1.25,
                 }}
               >
                 {isPending ? (
@@ -222,7 +213,7 @@ export default function AdminLogin() {
                 <Typography
                   component="span"
                   variant="body2"
-                  sx={{ color: '#d32f2f', fontWeight: 600 }}
+                  sx={{ color: 'primary.dark', fontWeight: 600 }}
                 >
                   Contact System Administrator
                 </Typography>

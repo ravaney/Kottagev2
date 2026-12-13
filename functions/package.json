@@ -3,6 +3,9 @@
   "scripts": {
     "lint": "echo 'Skipping lint for deployment'",
     "build": "tsc",
+    "test:finance": "npm run build && node --test test/finance.test.cjs",
+    "test:social": "npm run build && node --test test/buzz.test.cjs",
+    "test:perks": "npm run build && node --test test/perks.test.cjs",
     "build:watch": "tsc --watch",
     "serve": "npm run build && firebase emulators:start --only functions",
     "shell": "npm run build && firebase functions:shell",

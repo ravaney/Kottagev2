@@ -1,0 +1,88 @@
+.ef-page a:not(.MuiButton-root):not(.em-kpi) {
+  color: var(--ef-link, #06617a);
+  text-underline-offset: 0.2em;
+}
+.ef-body {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  align-content: start;
+  padding: clamp(10px, 1.35vw, 20px);
+}
+.ef-metrics,
+.ef-shortcuts,
+.ef-columns,
+.ef-event-columns {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.ef-columns { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.ef-event-columns { grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr); }
+.ef-shortcuts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ef-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 1px;
+  background: var(--ef-divider);
+  border: 1px solid var(--ef-divider);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.ef-metrics > div {
+  min-width: 0;
+  background: var(--ef-paper);
+  padding: 8px 12px;
+}
+.ef-metric-value { white-space: nowrap; }
+.ef-metric-value-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ef-metrics > .ef-metric-with-action { grid-column: span 2; }
+@media (max-width: 350px) {
+  .ef-metrics > .ef-metric-with-action { grid-column: auto; }
+}
+.ef-page {
+  --ef-sales: #2563a6;
+  --ef-fees: #7041a6;
+  --ef-profit: #167451;
+  --ef-cost: #9a600d;
+  --ef-organizer: #087779;
+  --ef-loss: #b42318;
+}
+.ef-money { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ef-money--sales { color: var(--ef-sales); }
+.ef-money--fees { color: var(--ef-fees); }
+.ef-money--profit { color: var(--ef-profit); }
+.ef-money--cost { color: var(--ef-cost); }
+.ef-money--organizer { color: var(--ef-organizer); }
+.ef-money--loss { color: var(--ef-loss); }
+.ef-money--empty { color: inherit; }
+.ef-metrics > .ef-metric {
+  border-top: 3px solid var(--ef-metric-accent);
+  background: linear-gradient(var(--ef-metric-tint), var(--ef-metric-tint)), var(--ef-paper);
+}
+.ef-tone--sales { --ef-metric-accent: var(--ef-sales); --ef-metric-tint: #2563a609; }
+.ef-tone--fees { --ef-metric-accent: var(--ef-fees); --ef-metric-tint: #7041a609; }
+.ef-tone--profit { --ef-metric-accent: var(--ef-profit); --ef-metric-tint: #16745109; }
+.ef-tone--cost { --ef-metric-accent: var(--ef-cost); --ef-metric-tint: #9a600d09; }
+.ef-tone--organizer { --ef-metric-accent: var(--ef-organizer); --ef-metric-tint: #08777909; }
+.ef-columns > *, .ef-event-columns > *, .ef-shortcuts > * { min-width: 0; }
+.ef-body .MuiTableCell-root { white-space: nowrap; }
+.ef-event-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ef-event-identity > div { flex: 1 1 250px; }
+.ef-event-identity img {
+  width: 76px;
+  height: 60px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+@media (max-width: 1060px) {
+  .ef-columns, .ef-event-columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .ef-shortcuts { grid-template-columns: minmax(0, 1fr); }
+  .ef-metrics > div { padding: 6px 8px; }
+}

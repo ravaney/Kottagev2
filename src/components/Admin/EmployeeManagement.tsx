@@ -1,4 +1,5 @@
 import AdminSectionHeader from './AdminSectionHeader';
+import { adminWorkspaceSx } from './AdminPrimitives';
 import React, { useState, useEffect } from 'react';
 import {
   Box,
@@ -904,7 +905,7 @@ const EmployeeManagement = () => {
   );
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={adminWorkspaceSx}>
       {/* Header */}
       <AdminSectionHeader title="Employee Management" description="Manage all employees, their roles, permissions, and departmental assignments." eyebrow="STAFF MANAGEMENT / EMPLOYEES" icon="employee-management" actions={<Box sx={{ display: 'flex', gap: 2 }}>
           {selectedEmployees.length > 0 && (

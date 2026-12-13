@@ -1,7 +1,14 @@
 import { BoundaryMapPoint, layoutMapPoints } from './points';
 import React, { useId, useMemo, useState } from 'react';
-import { BoundaryCollection, BoundaryFeature, BoundaryBand, BoundaryZoneArea, createBoundaryProjection, projectBoundaries } from './geometry';
+import { BoundaryCollection, BoundaryFeature, BoundaryBand, BoundaryZoneArea, MapBounds, createBoundaryProjection, geometryBounds, mergeMapBounds, projectBoundaries } from './geometry';
 import './BoundaryMap.css';
+
+/** Maximum zoom factor applied when a zone or parish is selected. */
+const MAX_SELECTION_ZOOM = 5;
+/** On-screen breathing room, in map units at zoom 1, kept around a zoomed selection. */
+const SELECTION_ZOOM_MARGIN = 32;
+const MAP_WIDTH = 1000;
+const MAP_HEIGHT = 460;
 
 export interface MapZone {
   id: string;
@@ -66,7 +73,43 @@ export default function BoundaryMap({ data, getFeatureId, getFeatureLabel, getFe
   const activeZone = zones.find(zone => zone.id === hoveredZoneId)
     ?? zones.find(zone => activeId !== null && zone.members.includes(activeId))
     ?? zones.find(zone => zone.id === selectedZoneId);
-  const mapPoints = useMemo(() => layoutMapPoints(points, projection.project, selectedZone, focusZone), [points, projection, selectedZone, focusZone]);
+  const selectionBounds = useMemo(() => {
+    if (selectedZone) {
+      const ids = new Set([
+        ...selectedZone.members,
+        ...(selectedZone.partialMembers ?? []).map(part => part.featureId),
+        ...(selectedZone.areas ?? []).flatMap(area => area.featureIds),
+      ]);
+      return Array.from(ids).reduce<MapBounds | null>((bounds, id) => {
+        const feature = data.features.find(item => getFeatureId(item) === id);
+        return feature ? mergeMapBounds(bounds, geometryBounds(feature.geometry, projection.project)) : bounds;
+      }, null);
+    }
+    const selectedFeature = selected ? data.features.find(feature => getFeatureId(feature) === selected) : undefined;
+    return selectedFeature ? geometryBounds(selectedFeature.geometry, projection.project) : null;
+  }, [data, getFeatureId, projection, selected, selectedZone]);
+  const zoom = useMemo(() => {
+    const bounds = selectionBounds;
+    if (!bounds) {
+      return { scale: 1, transform: 'translate(0.00px, 0.00px) scale(1.0000)',
+        labelBounds: { minX: 6, minY: 6, maxX: MAP_WIDTH - 6, maxY: MAP_HEIGHT - 6 } };
+    }
+    const width = Math.max(bounds.maxX - bounds.minX, 1);
+    const height = Math.max(bounds.maxY - bounds.minY, 1);
+    const scale = Math.max(1, Math.min(MAX_SELECTION_ZOOM,
+      (MAP_WIDTH - SELECTION_ZOOM_MARGIN * 2) / width, (MAP_HEIGHT - SELECTION_ZOOM_MARGIN * 2) / height));
+    const boxWidth = MAP_WIDTH / scale;
+    const boxHeight = MAP_HEIGHT / scale;
+    const x = Math.min(Math.max((bounds.minX + bounds.maxX - boxWidth) / 2, 0), MAP_WIDTH - boxWidth);
+    const y = Math.min(Math.max((bounds.minY + bounds.maxY - boxHeight) / 2, 0), MAP_HEIGHT - boxHeight);
+    const inset = 4 / scale;
+    return {
+      scale,
+      transform: `translate(${(-x * scale).toFixed(2)}px, ${(-y * scale).toFixed(2)}px) scale(${scale.toFixed(4)})`,
+      labelBounds: { minX: x + inset, minY: y + inset, maxX: x + boxWidth - inset, maxY: y + boxHeight - inset },
+    };
+  }, [selectionBounds]);
+  const mapPoints = useMemo(() => layoutMapPoints(points, projection.project, selectedZone, focusZone, { scale: zoom.scale, bounds: zoom.labelBounds }), [points, projection, selectedZone, focusZone, zoom]);
   const labelPositions = useMemo(() => zones.map(zone => {
     if (zoneControlsPlacement === 'outside') return null;
     if (zone.labelPosition) return zone.labelPosition;
@@ -76,6 +119,7 @@ export default function BoundaryMap({ data, getFeatureId, getFeatureLabel, getFe
     return [(Math.min(...points.map(point => point[0])) + Math.max(...points.map(point => point[0]))) / 2,
       (Math.min(...points.map(point => point[1])) + Math.max(...points.map(point => point[1]))) / 2];
   }), [data, getFeatureId, paths, zones, zoneControlsPlacement]);
+  const inverseZoom = 1 / zoom.scale;
   const hover = (feature: BoundaryFeature | null) => {
     setHoveredId(feature ? getFeatureId(feature) : null);
     onHover?.(feature);
@@ -142,6 +186,7 @@ export default function BoundaryMap({ data, getFeatureId, getFeatureLabel, getFe
                 {memberships.map((zone, stripe) => <rect key={zone.id} x={stripe * 10} y="0" width="10" height="10" fill={zone.color} />)}
               </pattern>;
             })}</defs>}
+            <g className="boundary-map__zoom" style={{ transform: zoom.transform }}>
             {data.features.map((feature, index) => {
               const id = getFeatureId(feature);
               const label = getFeatureLabel(feature);
@@ -204,17 +249,18 @@ export default function BoundaryMap({ data, getFeatureId, getFeatureLabel, getFe
                 onClick={activate} onMouseEnter={() => setHoveredZoneId(zone.id)} onMouseLeave={() => setHoveredZoneId(null)}
                 onFocus={() => setHoveredZoneId(zone.id)} onBlur={() => setHoveredZoneId(null)}
                 onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(); } if (event.key === 'Escape') { setHoveredZoneId(null); onZoneSelect?.(null); } }}>
-                <rect x={-Math.max(50, zone.label.length * 3.7)} y="-15" width={Math.max(100, zone.label.length * 7.4)} height="30" rx="8" />
-                <text textAnchor="middle" dominantBaseline="central">{zone.label}</text>
+                <rect x={-Math.max(50, zone.label.length * 3.7) * inverseZoom} y={-15 * inverseZoom} width={Math.max(100, zone.label.length * 7.4) * inverseZoom} height={30 * inverseZoom} rx={8 * inverseZoom} />
+                <text textAnchor="middle" dominantBaseline="central" style={{ fontSize: `${13 * inverseZoom}px` }}>{zone.label}</text>
               </g>;
             })}
             <g className="boundary-map__places" pointerEvents="none">
               {mapPoints.map(({ point, x, y, dimmed, labelPosition }) => <g key={point.id} role="img" aria-label={`${point.label}, ${point.category === 'capital' ? 'parish capital' : 'major town'}`} className={dimmed ? 'is-dimmed' : ''}>
                 <title>{point.label}{point.category === 'capital' ? ' - parish capital' : ' - major town'}</title>
-                <circle cx={x} cy={y} r={point.category === 'capital' ? 4.5 : 3} className={`boundary-map__place-dot boundary-map__place-dot--${point.category}`} />
-                {point.category === 'capital' && <circle cx={x} cy={y} r="1.8" fill="#173746" />}
-                {labelPosition && <text x={labelPosition[0]} y={labelPosition[1]} className="boundary-map__place-label">{point.label}</text>}
+                <circle cx={x} cy={y} r={(point.category === 'capital' ? 4.5 : 3) * inverseZoom} style={{ strokeWidth: `${1.4 * inverseZoom}px` }} className={`boundary-map__place-dot boundary-map__place-dot--${point.category}`} />
+                {point.category === 'capital' && <circle cx={x} cy={y} r={1.8 * inverseZoom} fill="#173746" />}
+                {labelPosition && <text x={labelPosition[0]} y={labelPosition[1]} className="boundary-map__place-label" style={{ fontSize: `${11 * inverseZoom}px`, strokeWidth: `${3 * inverseZoom}px` }}>{point.label}</text>}
               </g>)}
+            </g>
             </g>
           </svg>
         )}

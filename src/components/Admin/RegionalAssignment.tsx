@@ -4,9 +4,11 @@ import {
   Dialog, DialogTitle, DialogContent, DialogActions, Alert,
 } from '@mui/material';
 import Grid from '@mui/material/GridLegacy';
+import { useSearchParams } from 'react-router-dom';
 import { Colors } from '../constants';
 import RegionalCoverageMap from './RegionalCoverageMap';
 import RegionalStaffHeader from './RegionalStaffHeader';
+import { adminWorkspaceSx } from './AdminPrimitives';
 import { jamaicaCoverageZones } from './regionalCoverage';
 import SaveIcon from '@mui/icons-material/Save';
 
@@ -132,6 +134,8 @@ const mockAssignments: Assignment[] = [
 ];
 
 export default function RegionalAssignment() {
+  const [searchParams] = useSearchParams();
+  const selectedRegion = jamaicaCoverageZones.find(zone => zone.id === searchParams.get('region'))?.id;
 
   const [assignments, setAssignments] = useState<Assignment[]>(mockAssignments);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -169,15 +173,15 @@ export default function RegionalAssignment() {
   };
 
   return (
-    <Container maxWidth={false} sx={{ height: '100%', flex: '1 1 0', minHeight: 0, minWidth: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', py: { xs: 1.5, md: 2 }, gap: 1.5, boxSizing: 'border-box', backgroundColor: '#f4f7fa' }}>
+    <Container maxWidth={false} disableGutters sx={{ ...adminWorkspaceSx, height: { xs: 'auto', lg: '100%' }, minHeight: { lg: 590 }, display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}>
       <RegionalStaffHeader
         parishCount={jamaicaParishes.length}
         regionCount={regionalAreas.length}
         onNewAssignment={() => { handleCloseDialog(); setDialogOpen(true); }}
       />
 
-      <Paper elevation={0} sx={{ flex: '1 1 0', minHeight: 0, overflow: 'hidden', border: '1px solid #e2e9ef', borderRadius: 3 }}>
-        <RegionalCoverageMap assignments={assignments} onAssign={(name, type) => {
+      <Paper variant="outlined" sx={{ flex: { xs: '0 0 auto', lg: '1 1 0' }, minHeight: 0, overflow: 'hidden', borderColor: 'divider', borderRadius: 1.5 }}>
+        <RegionalCoverageMap initialZoneId={selectedRegion} assignments={assignments} onAssign={(name, type) => {
           handleCloseDialog();
           setAssignmentType(type);
           setAssignmentValue(name);

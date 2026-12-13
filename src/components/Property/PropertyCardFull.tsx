@@ -41,6 +41,9 @@ import { Box, Stack } from '@mui/system';
 import { KottageWithId } from '../../hooks/usePropertySearch';
 import { useState } from 'react';
 import { getNomadPerkLabels, isNomadVerified } from '../../utils/nomadUtils';
+import { isCollectionProperty } from '../../utils/collection';
+import CollectionBadge from '../Collection/CollectionBadge';
+import { Link } from 'react-router-dom';
 
 interface PropertyCardFullProps {
   kottage: KottageWithId;
@@ -146,6 +149,8 @@ export const PropertyCardFull = ({
 
         {/* Favorite Button */}
         <IconButton
+          aria-label={favorites.has(kottage.key) ? `Remove ${kottage.name} from favorites` : `Save ${kottage.name} to favorites`}
+          aria-pressed={favorites.has(kottage.key)}
           onClick={e => {
             e.stopPropagation();
             toggleFavorite(kottage.key);
@@ -155,6 +160,7 @@ export const PropertyCardFull = ({
             top: compact ? 10 : 12,
             right: compact ? 10 : 12,
             backgroundColor: 'rgba(255,255,255,0.9)',
+            color: '#173746',
             '&:hover': { backgroundColor: 'white' },
             width: compact ? 34 : 40,
             height: compact ? 34 : 40,
@@ -172,12 +178,14 @@ export const PropertyCardFull = ({
           spacing={compact ? 0.5 : 1}
           sx={{ position: 'absolute', top: compact ? 10 : 12, left: compact ? 10 : 12 }}
         >
+          {isCollectionProperty(kottage) && <CollectionBadge />}
           {kottage?.host?.superhost && (
             <Chip
               label="Superhost"
               size="small"
               sx={{
                 backgroundColor: 'rgba(255,255,255,0.95)',
+                color: '#173746',
                 fontWeight: 600,
                 fontSize: compact ? '0.68rem' : '0.75rem',
                 height: compact ? 24 : undefined,
@@ -278,7 +286,7 @@ export const PropertyCardFull = ({
           >
             <LocationOn
               sx={{
-                color: '#666',
+                color: 'text.secondary',
                 fontSize: 18,
                 mr: 0.5,
                 flexShrink: 0,
@@ -287,7 +295,7 @@ export const PropertyCardFull = ({
             <Typography
               variant="caption"
               sx={{
-                color: '#666',
+                color: 'text.secondary',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 fontSize: compact ? '0.68rem' : undefined,
@@ -303,7 +311,7 @@ export const PropertyCardFull = ({
             <Typography variant="caption" sx={{ fontWeight: 600 }}>
               {kottage.rating}
             </Typography>
-            <Typography variant="caption" sx={{ color: '#666', ml: 0.5 }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', ml: 0.5 }}>
               {/* ({getPropertyReviews(kottage)}) */}
             </Typography>
           </Box>
@@ -311,8 +319,13 @@ export const PropertyCardFull = ({
 
         {/* Property Name */}
         <Typography
+          component={Link}
+          to={`/Kottages/${encodeURIComponent(kottage.key)}`}
+          state={{ kottage, searchCriteria }}
+          onClick={event => event.stopPropagation()}
           variant={compact ? 'subtitle1' : 'h6'}
           sx={{
+            color: 'text.primary', textDecoration: 'none', '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 2 },
             fontWeight: 600,
             mb: compact ? 0.4 : 1,
             overflow: 'hidden',
@@ -338,29 +351,29 @@ export const PropertyCardFull = ({
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <People sx={{ fontSize: 16, color: '#666' }} />
+            <People sx={{ fontSize: 16, color: 'text.secondary' }} />
             <Typography
               variant="caption"
-              sx={{ color: '#666', fontSize: compact ? '0.66rem' : undefined }}
+              sx={{ color: 'text.secondary', fontSize: compact ? '0.66rem' : undefined }}
             >
               {kottage.maxGuests} guests
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Bed sx={{ fontSize: 16, color: '#666' }} />
+            <Bed sx={{ fontSize: 16, color: 'text.secondary' }} />
             <Typography
               variant="caption"
-              sx={{ color: '#666', fontSize: compact ? '0.66rem' : undefined }}
+              sx={{ color: 'text.secondary', fontSize: compact ? '0.66rem' : undefined }}
             >
               {kottage.bedrooms} bed
               {kottage.bedrooms !== 1 ? 's' : ''}
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Bathtub sx={{ fontSize: 16, color: '#666' }} />
+            <Bathtub sx={{ fontSize: 16, color: 'text.secondary' }} />
             <Typography
               variant="caption"
-              sx={{ color: '#666', fontSize: compact ? '0.66rem' : undefined }}
+              sx={{ color: 'text.secondary', fontSize: compact ? '0.66rem' : undefined }}
             >
               {kottage.bathrooms} bath
               {kottage.bathrooms !== 1 ? 's' : ''}
@@ -428,8 +441,8 @@ export const PropertyCardFull = ({
                   sx={{
                     fontSize: '0.65rem',
                     height: 22,
-                    backgroundColor: '#f5f5f5',
-                    color: '#666',
+                    backgroundColor: 'action.hover',
+                    color: 'text.secondary',
                   }}
                 />
               )}
@@ -442,8 +455,8 @@ export const PropertyCardFull = ({
                 sx={{
                   fontSize: compact ? '0.65rem' : '0.7rem',
                   height: compact ? 22 : 24,
-                  backgroundColor: '#f5f5f5',
-                  color: '#666',
+                  backgroundColor: 'action.hover',
+                  color: 'text.secondary',
                 }}
               />
               )}
@@ -480,7 +493,7 @@ export const PropertyCardFull = ({
                 </Typography>
                 <Typography
                   variant="caption"
-                  sx={{ color: '#666', fontSize: '0.7rem' }}
+                  sx={{ color: 'text.secondary', fontSize: '0.7rem' }}
                 >
                   Host
                 </Typography>

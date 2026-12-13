@@ -1,5 +1,10 @@
 {
   "rules": {
+    "islandBuzz": {
+      ".read": false,
+      ".write": false,
+      "posts": { ".indexOn": ["createdAt"] }
+    },
     "userChats": {
       "$uid": {
         ".read": "$uid === auth.uid",
@@ -28,7 +33,17 @@
     },
     "properties": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": "auth != null",
+      ".indexOn": ["portfolio"],
+      "$propertyId": {
+        ".validate": "(newData.child('portfolio').val() === data.child('portfolio').val() && newData.child('collectionOrder').val() === data.child('collectionOrder').val()) || (auth != null && auth.token.isEmployee === true && auth.token.isActive !== false && (auth.token.role === 'admin' || auth.token.role === 'super_admin'))",
+        "portfolio": {
+          ".validate": "newData.val() === 'collection' || newData.val() === 'select' || newData.val() === 'marketplace'"
+        },
+        "collectionOrder": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        }
+      }
     },
     "blockedDates": {
       ".read": true,
@@ -41,16 +56,37 @@
     },
     "reservations": {
       ".read": "auth != null",
-      ".write": "auth != null"
+      ".write": "auth != null",
+      ".indexOn": ["createdAt"]
     },
     "events": {
       ".read": true,
       ".write": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'super_admin')"
     },
+    "eventFinance": {
+      ".read": false,
+      ".write": false,
+      "v1": {
+        "journals": { ".indexOn": ["postedAt", "event/eventId"] },
+        "orders": { ".indexOn": ["createdAt", "event/eventId"] }
+      }
+    },
+    "partnerOffers": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.role === 'admin' || auth.token.role === 'super_admin')",
+      ".indexOn": ["partnerId", "validTo"]
+    },
+    "perkTokens": {
+      ".read": false,
+      ".write": false
+    },
     "users": {
       "$uid": {
         ".read": "$uid === auth.uid || auth.token.role === 'admin'",
-        ".write": "$uid === auth.uid || auth.token.role === 'admin'"
+        ".write": "$uid === auth.uid || auth.token.role === 'admin'",
+        "perkClaims": {
+          ".write": false
+        }
       }
     }
   }

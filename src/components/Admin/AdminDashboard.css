@@ -1,0 +1,63 @@
+.ad-header {
+  overflow: hidden;
+  border: 1px solid #dce5ea;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 18px #102e4210;
+}
+.ad-header-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 28px;
+  color: #fff;
+  background: linear-gradient(112deg, #102b40 0%, #104454 65%, #126263 100%);
+  overflow: hidden;
+}
+.ad-header-banner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 390px;
+  height: 390px;
+  right: 10%;
+  top: -285px;
+  border: 1px solid #a9e9db25;
+  border-radius: 50%;
+  box-shadow: 0 0 0 34px #a9e9db09, 0 0 0 68px #a9e9db08, 0 0 0 102px #a9e9db06;
+}
+.ad-header-copy { min-width: 0; }
+.ad-header-eyebrow { display: flex; align-items: center; gap: 8px; color: #9ddbcf; font-size: 10px; font-weight: 700; letter-spacing: .15em; }
+.ad-header-eyebrow .MuiIconButton-root { color: #fff; margin-left: -8px; }
+.ad-header-separator { padding: 0 8px; color: #8db3bd; }
+.ad-header .ad-header-copy h1 { margin: 7px 0; font-size: clamp(1.75rem, 2.6vw, 2.5rem); line-height: 1.12; letter-spacing: -.04em; color: #fff; }
+.ad-header .ad-header-description { font-size: .8125rem; line-height: 1.6; color: #c0d8df; }
+.ad-header-aside { flex-shrink: 0; text-align: right; }
+.ad-header .ad-header-date { font-size: .8125rem; font-weight: 600; color: #f0faf8; }
+.ad-header .ad-header-location { font-size: .6875rem; color: #b4d3d8; margin: 2px 0 10px; }
+.ad-reporting-strip { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; }
+.ad-reporting-label { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ad-reporting-label > svg { color: #177b77; background: #e9f5f1; padding: 8px; box-sizing: content-box; border-radius: 9px; }
+.ad-summary > .MuiCard-root { border-radius: 10px; border-top: 3px solid var(--ad-accent); box-shadow: 0 2px 8px #102e4205; }
+.ad-summary > :nth-child(1) { --ad-accent: #177857; --ad-tint: #edf7f1; }
+.ad-summary > :nth-child(2) { --ad-accent: #b37b2b; --ad-tint: #fcf5e9; }
+.ad-summary > :nth-child(3) { --ad-accent: #3570ac; --ad-tint: #eef4fb; }
+.ad-summary > :nth-child(4) { --ad-accent: #16817e; --ad-tint: #eaf7f5; }
+.ad-summary > :nth-child(5) { --ad-accent: #8152ad; --ad-tint: #f6effb; }
+.ad-summary > :nth-child(6) { --ad-accent: #b25b70; --ad-tint: #fcf0f3; }
+.ad-summary > .MuiCard-root > .MuiStack-root > .MuiBox-root:first-child { color: var(--ad-accent); background: var(--ad-tint); border-radius: 8px; }
+@media (max-width: 700px) {
+  .ad-header-banner { padding: 18px; gap: 16px; align-items: flex-start; }
+  .ad-header-aside .ad-header-date, .ad-header-aside .ad-header-location { display: none; }
+  .ad-reporting-strip { padding: 12px 16px; align-items: flex-start; flex-wrap: wrap; }
+  .ad-reporting-controls { width: 100%; }
+  .ad-reporting-controls > .MuiTextField-root { width: 100%; }
+}
+@media (max-width: 420px) {
+  .ad-header-banner { flex-direction: column; }
+  .ad-header-aside { text-align: left; }
+}

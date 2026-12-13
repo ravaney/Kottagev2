@@ -30,6 +30,8 @@ import { ContactHostButton } from '../../Chat';
 import { Colors } from '../../constants';
 import PillButton from '../../common/PillButton';
 import { getNomadPerkLabels, isNomadVerified } from '../../../utils/nomadUtils';
+import { isCollectionProperty } from '../../../utils/collection';
+import CollectionBadge from '../../Collection/CollectionBadge';
 
 interface PropertyHeaderProps {
   kottage: Kottage;
@@ -391,6 +393,7 @@ export const PropertyPostcard: React.FC<PropertyHeaderProps> = ({
               </Stack>
 
               <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+                {isCollectionProperty(kottage) && <CollectionBadge />}
                 {nomadVerified && (
                   <Chip
                     icon={<Verified />}

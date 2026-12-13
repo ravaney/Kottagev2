@@ -17,6 +17,8 @@ import {
   getSeededPropertiesByOwnerId,
   getSeededPropertyById,
 } from '../mockData/seededProperties';
+import { isMockApiEnabled } from '../mockApi/config';
+import { MOCK_ADMIN_UID } from '../mockApi/session';
 
 export interface RoomPromotion {
   id: string;
@@ -107,6 +109,9 @@ export interface PropertyCoordinates {
 export interface Kottage {
   id: string;
   ownerId: string;
+  /** Admin-assigned portfolio. Collection means owned AND operated by Blu Kottage. */
+  portfolio?: 'collection' | 'select' | 'marketplace';
+  collectionOrder?: number;
   name: string;
   description: string;
   phone: string;
@@ -260,6 +265,10 @@ export const useMyProperties = (): UseQueryResult<Kottage[]> => {
   return useQuery({
     queryKey: ['myProperties'],
     queryFn: async (): Promise<Kottage[]> => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        return mockApi.listMyProperties(auth?.currentUser?.uid ?? MOCK_ADMIN_UID);
+      }
       const currentUserId = auth?.currentUser?.uid;
       const seededProperties = getSeededPropertiesByOwnerId(currentUserId);
       const snapshot = await get(
@@ -287,7 +296,7 @@ export const useMyProperties = (): UseQueryResult<Kottage[]> => {
 
       return Array.from(merged.values());
     },
-    enabled: !!auth?.currentUser?.uid,
+    enabled: isMockApiEnabled() || !!auth?.currentUser?.uid,
   });
 };
 
@@ -295,6 +304,10 @@ export const useAllProperties = () => {
   return useQuery({
     queryKey: ['allProperties'],
     queryFn: async (): Promise<Kottage[]> => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        return mockApi.listProperties();
+      }
       const snapshot = await get(ref(database, 'properties'));
       if (!snapshot.exists()) return [];
 
@@ -312,6 +325,10 @@ export const useGetPropertyById = (propertyId: string | undefined) => {
     queryKey: ['property', propertyId],
     queryFn: async (): Promise<Kottage | null> => {
       if (!propertyId) return null;
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        return mockApi.getPropertyById(propertyId);
+      }
 
       const propertySnapshot = await get(
         ref(database, `properties/${propertyId}`)

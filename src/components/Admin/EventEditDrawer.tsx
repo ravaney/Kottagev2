@@ -7,8 +7,6 @@ import {
   CardContent,
   Chip,
   CircularProgress,
-  Divider,
-  Drawer,
   FormControlLabel,
   IconButton,
   MenuItem,
@@ -18,14 +16,15 @@ import {
   Typography,
 } from '@mui/material';
 import Grid from '@mui/material/GridLegacy';
-import { CloudUploadOutlined, Close, DeleteOutline } from '@mui/icons-material';
+import { CloudUploadOutlined, DeleteOutline } from '@mui/icons-material';
 import {
   EventInput,
   EventRecord,
   EventStatus,
   eventCategoryOptions,
+  isEventPublic,
 } from '../../hooks/eventHooks';
-import PillButton from '../common/PillButton';
+import { AdminDetailDrawer, AdminDetailHeader } from './AdminPrimitives';
 
 export interface EventFormState {
   title: string;
@@ -54,10 +53,6 @@ export interface EventFormState {
   tags: string;
   perks: string;
   lineup: string;
-  couponCode: string;
-  couponDescription: string;
-  couponDiscount: string;
-  couponExpires: string;
   ticketUrl: string;
   website: string;
 }
@@ -82,7 +77,7 @@ export const createDefaultFormState = (): EventFormState => ({
   summary: '',
   description: '',
   category: 'Culture',
-  status: 'published',
+  status: 'draft',
   featured: false,
   organizer: '',
   venueName: '',
@@ -104,16 +99,13 @@ export const createDefaultFormState = (): EventFormState => ({
   tags: 'Live, Featured',
   perks: 'Fast entry, Welcome drink',
   lineup: '',
-  couponCode: '',
-  couponDescription: '',
-  couponDiscount: '',
-  couponExpires: '2026-04-20T23:59',
   ticketUrl: '',
   website: '',
 });
 
 interface EventEditorDrawerProps {
   open: boolean;
+  initialSection?: 'tickets';
   isSaving: boolean;
   isEditing: boolean;
   editingEvent: EventRecord | null;
@@ -143,6 +135,7 @@ interface EventEditorDrawerProps {
 
 export default function EventEditorDrawer({
   open,
+  initialSection,
   isSaving,
   isEditing,
   editingEvent,
@@ -165,20 +158,24 @@ export default function EventEditorDrawer({
   onCancelEvent,
   onDeleteEvent,
 }: EventEditorDrawerProps) {
+  const ticketsHeading = React.useRef<HTMLHeadingElement>(null);
+
   return (
-    <Drawer
-      anchor="right"
+    <AdminDetailDrawer
+      labelId="event-editor-title"
       open={open}
       onClose={onClose}
-      PaperProps={{
-        sx: {
-          width: { xs: '100%', sm: 560, md: 640 },
-          maxWidth: '100%',
+      slotProps={{
+        transition: {
+          onEntered: () => {
+            if (initialSection === 'tickets') ticketsHeading.current?.focus();
+          },
         },
       }}
     >
       <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
         <Card
+          variant="elevation"
           sx={{
             borderRadius: 0,
             height: '100%',
@@ -187,56 +184,27 @@ export default function EventEditorDrawer({
           }}
         >
           <CardContent sx={{ p: 0 }}>
-            <Box sx={{ px: 3, pt: 3, pb: 2.5 }}>
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="flex-start"
-                spacing={2}
-              >
-                <Box sx={{ pr: 1 }}>
-                  <Typography
-                    variant="h5"
-                    sx={{
-                      fontWeight: 900,
-                      letterSpacing: '-0.02em',
-                      color: '#0f172a',
-                      mb: 1,
-                    }}
-                  >
-                    {isEditing ? 'Edit event' : 'Add an event'}
-                  </Typography>
-                  <Typography
-                    sx={{
-                      color: 'text.secondary',
-                      lineHeight: 1.8,
-                      maxWidth: 460,
-                    }}
-                  >
-                    {isEditing
-                      ? 'Update guest-facing event details, ticket fields, photos, and promo settings.'
-                      : 'Create a published or draft event with uploaded photos, tickets, and optional coupons.'}
-                  </Typography>
-                </Box>
-                <IconButton
-                  onClick={onClose}
-                  disabled={isSaving}
-                  sx={{ mt: -0.5, color: '#64748b' }}
-                >
-                  <Close />
-                </IconButton>
-              </Stack>
-            </Box>
-
-            <Divider />
-
+            <AdminDetailHeader
+              id="event-editor-title"
+              title={editingEvent?.title || 'Create event'}
+              subtitle={isEditing ? 'Edit event' : undefined}
+              description={
+                isEditing
+                  ? 'Edit listing details, photos, tickets, and promotions.'
+                  : 'Add the details for a new guest listing.'
+              }
+              close={onClose}
+              closeLabel="Close event editor"
+              closeDisabled={isSaving}
+            />
             {isEditing ? (
               <Box
                 sx={{
                   px: 3,
                   py: 2.5,
-                  backgroundColor: '#f8fafc',
-                  borderBottom: '1px solid rgba(15,23,42,0.08)',
+                  backgroundColor: 'action.hover',
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
                 }}
               >
                 <Typography
@@ -245,7 +213,7 @@ export default function EventEditorDrawer({
                     fontWeight: 800,
                     letterSpacing: '0.14em',
                     textTransform: 'uppercase',
-                    color: '#64748b',
+                    color: 'text.secondary',
                     mb: 1.5,
                   }}
                 >
@@ -261,26 +229,26 @@ export default function EventEditorDrawer({
                   flexWrap="wrap"
                 >
                   <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-                    <PillButton onClick={onTogglePublish} disabled={isSaving}>
-                      {formState.status === 'published'
-                        ? 'Unlist'
-                        : 'List / Publish'}
-                    </PillButton>
+                    {editingEvent && editingEvent.status !== 'cancelled' && (
+                      <Button onClick={onTogglePublish} disabled={isSaving}>
+                        {isEventPublic(editingEvent) ? 'Unpublish' : 'Publish'}
+                      </Button>
+                    )}
 
-                    <PillButton onClick={onToggleFeature} disabled={isSaving}>
+                    <Button onClick={onToggleFeature} disabled={isSaving}>
                       {formState.featured ? 'Remove Featured' : 'Mark Featured'}
-                    </PillButton>
+                    </Button>
 
-                    <PillButton onClick={onMarkSoldOut} disabled={isSaving}>
+                    <Button onClick={onMarkSoldOut} disabled={isSaving}>
                       Mark Sold Out
-                    </PillButton>
+                    </Button>
 
-                    <PillButton onClick={onCancelEvent} disabled={isSaving}>
+                    <Button onClick={onCancelEvent} disabled={isSaving}>
                       Cancel Event
-                    </PillButton>
+                    </Button>
                   </Stack>
 
-                  <PillButton
+                  <Button
                     color="error"
                     onClick={onDeleteEvent}
                     disabled={isSaving}
@@ -293,7 +261,7 @@ export default function EventEditorDrawer({
                     }}
                   >
                     Delete
-                  </PillButton>
+                  </Button>
                 </Stack>
               </Box>
             ) : null}
@@ -330,7 +298,7 @@ export default function EventEditorDrawer({
                     fontWeight: 800,
                     letterSpacing: '0.14em',
                     textTransform: 'uppercase',
-                    color: '#64748b',
+                    color: 'text.secondary',
                   }}
                 >
                   Basic details
@@ -367,7 +335,7 @@ export default function EventEditorDrawer({
                     fontWeight: 800,
                     letterSpacing: '0.14em',
                     textTransform: 'uppercase',
-                    color: '#64748b',
+                    color: 'text.secondary',
                   }}
                 >
                   Media
@@ -464,17 +432,16 @@ export default function EventEditorDrawer({
                             }}
                           >
                             <Chip
-                              sx={{
-                                color: index === 0 ? '#fff' : '#334155',
-                                backgroundColor:
-                                  index === 0
-                                    ? 'primary.main'
-                                    : 'rgba(255,255,255,0.88)',
-                                borderColor:
-                                  index === 0
-                                    ? 'primary.main'
-                                    : 'rgba(15,23,42,0.12)',
-                              }}
+                              size="small"
+                              color={index === 0 ? 'primary' : 'default'}
+                              sx={
+                                index === 0
+                                  ? undefined
+                                  : {
+                                      color: 'text.primary',
+                                      bgcolor: 'background.paper',
+                                    }
+                              }
                               label={
                                 index === 0
                                   ? 'Cover'
@@ -486,12 +453,11 @@ export default function EventEditorDrawer({
 
                             <IconButton
                               size="small"
+                              aria-label={`Remove image ${index + 1}`}
                               onClick={() => onRemoveImage(imageDraft.id)}
                               sx={{
-                                backgroundColor: 'rgba(255,255,255,0.88)',
-                                '&:hover': {
-                                  backgroundColor: 'rgba(255,255,255,1)',
-                                },
+                                bgcolor: 'background.paper',
+                                '&:hover': { bgcolor: 'action.hover' },
                               }}
                             >
                               <DeleteOutline fontSize="small" />
@@ -499,29 +465,20 @@ export default function EventEditorDrawer({
                           </Stack>
 
                           {index !== 0 ? (
-                            <PillButton
+                            <Button
                               type="button"
                               variant="contained"
+                              size="small"
                               onClick={() => onSetCoverImage(imageDraft.id)}
                               sx={{
                                 position: 'absolute',
                                 left: 8,
                                 bottom: 8,
                                 minWidth: 0,
-                                px: 1.2,
-                                py: 0.5,
-                                backgroundColor: '#111827',
-                                borderColor: '#111827',
-                                color: '#fff',
-                                '&:hover': {
-                                  backgroundColor: '#1f2937',
-                                  borderColor: '#1f2937',
-                                },
-                                boxShadow: 'none',
                               }}
                             >
                               Make Cover
-                            </PillButton>
+                            </Button>
                           ) : null}
                         </Box>
                       ))}
@@ -540,7 +497,7 @@ export default function EventEditorDrawer({
                     fontWeight: 800,
                     letterSpacing: '0.14em',
                     textTransform: 'uppercase',
-                    color: '#64748b',
+                    color: 'text.secondary',
                   }}
                 >
                   Classification
@@ -603,7 +560,7 @@ export default function EventEditorDrawer({
                     fontWeight: 800,
                     letterSpacing: '0.14em',
                     textTransform: 'uppercase',
-                    color: '#64748b',
+                    color: 'text.secondary',
                   }}
                 >
                   Venue and schedule
@@ -679,8 +636,11 @@ export default function EventEditorDrawer({
                     fontWeight: 800,
                     letterSpacing: '0.14em',
                     textTransform: 'uppercase',
-                    color: '#64748b',
+                    color: 'text.secondary',
                   }}
+                  component="h3"
+                  ref={ticketsHeading}
+                  tabIndex={-1}
                 >
                   Tickets and pricing
                 </Typography>
@@ -744,7 +704,7 @@ export default function EventEditorDrawer({
                     fontWeight: 800,
                     letterSpacing: '0.14em',
                     textTransform: 'uppercase',
-                    color: '#64748b',
+                    color: 'text.secondary',
                   }}
                 >
                   Discovery and promotion
@@ -772,39 +732,6 @@ export default function EventEditorDrawer({
                   helperText="Comma-separated"
                 />
 
-                <Grid container spacing={2}>
-                  <Grid item xs={12} sm={4}>
-                    <TextField
-                      label="Coupon code"
-                      value={formState.couponCode}
-                      onChange={onFieldChange('couponCode')}
-                      fullWidth
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={8}>
-                    <TextField
-                      label="Coupon headline"
-                      value={formState.couponDiscount}
-                      onChange={onFieldChange('couponDiscount')}
-                      fullWidth
-                    />
-                  </Grid>
-                </Grid>
-
-                <TextField
-                  label="Coupon description"
-                  value={formState.couponDescription}
-                  onChange={onFieldChange('couponDescription')}
-                  fullWidth
-                />
-                <TextField
-                  label="Coupon expires"
-                  type="datetime-local"
-                  value={formState.couponExpires}
-                  onChange={onFieldChange('couponExpires')}
-                  fullWidth
-                  InputLabelProps={{ shrink: true }}
-                />
                 <TextField
                   label="External ticket URL"
                   value={formState.ticketUrl}
@@ -817,48 +744,52 @@ export default function EventEditorDrawer({
                   onChange={onFieldChange('website')}
                   fullWidth
                 />
-                {formError ? (
-                  <Alert
-                    severity="error"
-                    sx={{ mb: 2 }}
-                    onClose={() => undefined}
-                  >
-                    {formError}
-                  </Alert>
-                ) : null}
-
-                <Button
-                  type="submit"
-                  variant="contained"
-                  size="large"
-                  disabled={isSaving}
+                <Box
+                  sx={{
+                    position: 'sticky',
+                    bottom: 0,
+                    zIndex: 1,
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    gap: 1,
+                    flexWrap: 'wrap',
+                    py: 1.5,
+                    bgcolor: 'background.paper',
+                    borderTop: '1px solid',
+                    borderColor: 'divider',
+                  }}
                 >
-                  {uploadImagesPending
-                    ? 'Uploading Images...'
-                    : isSaving
-                      ? isEditing
-                        ? 'Saving Changes...'
-                        : 'Saving Event...'
-                      : isEditing
-                        ? 'Save Changes'
-                        : 'Create Event'}
-                </Button>
-
-                {isEditing ? (
-                  <Button
-                    type="button"
-                    variant="text"
-                    onClick={onCancelEdit}
-                    disabled={isSaving}
-                  >
-                    Cancel Edit
+                  {formError && (
+                    <Alert severity="error" sx={{ width: '100%' }}>
+                      {formError}
+                    </Alert>
+                  )}
+                  {isEditing && (
+                    <Button
+                      type="button"
+                      onClick={onCancelEdit}
+                      disabled={isSaving}
+                    >
+                      Cancel Edit
+                    </Button>
+                  )}
+                  <Button type="submit" variant="contained" disabled={isSaving}>
+                    {uploadImagesPending
+                      ? 'Uploading Images...'
+                      : isSaving
+                        ? isEditing
+                          ? 'Saving Changes...'
+                          : 'Saving Event...'
+                        : isEditing
+                          ? 'Save Changes'
+                          : 'Create Event'}
                   </Button>
-                ) : null}
+                </Box>
               </Stack>
             </Box>
           </CardContent>
         </Card>
       </Box>
-    </Drawer>
+    </AdminDetailDrawer>
   );
 }

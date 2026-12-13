@@ -274,6 +274,28 @@ const staticStyles = `
   .bk-event-meta { display: grid; gap: 10px; margin-top: 18px; color: var(--bk-ink-soft); }
   .bk-event-tier strong { display: block; margin-bottom: 6px; }
   .bk-footer { padding: 30px 0 12px; color: var(--bk-ink-soft); font-size: 0.92rem; }
+  .bk-collection-promo { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 24px; padding: 32px 40px; margin: 32px 0; border: 1px solid #01578315; border-radius: 24px; background: #fdfbf7; font-family: 'Segoe UI', sans-serif; }
+  .bk-collection-promo h1, .bk-collection-promo h2 { color: #015783; font-size: clamp(30px, 4vw, 42px); line-height: 1.12; margin: 14px 0; }
+  .bk-collection-promo p { color: #45606f; line-height: 1.7; max-width: 430px; }
+  .bk-collection-promo > img { width: 100%; height: 310px; object-fit: contain; }
+  .bk-shell section[id] { scroll-margin-top: 150px; }
+  .bk-home-sections { display: flex; gap: 12px; flex-wrap: wrap; padding: 16px 0; border-block: 1px solid #14334515; }
+  .bk-home-sections a { padding: 8px 12px; background: #e9f3f7; color: #015783; border-radius: 24px; font-size: 13px; font-weight: 600; }
+  .bk-home-closing { margin-top: 40px; padding: 36px; background: #102b40; color: #fff; border-radius: 22px; }
+  .bk-home-closing .bk-eyebrow { color: #bce5dd; }
+  .bk-home-closing p { color: #c6dce5; }
+  .bk-events-discovery-hero { position: relative; isolation: isolate; overflow: hidden; padding: 36px; border-radius: 18px; background: #123d51; color: #fff; }
+  .bk-events-discovery-hero > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .bk-events-discovery-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #071b2fe8, #071b2f70); }
+  .bk-events-discovery-hero .bk-eyebrow { color: #bfe6ef; }
+  .bk-events-discovery-hero h1 { font-size: clamp(32px, 4vw, 52px); line-height: 1.1; max-width: 650px; }
+  .bk-events-discovery-hero p { max-width: 640px; color: #e0edf3; line-height: 1.7; }
+  .bk-events-search { display: grid; grid-template-columns: 1.5fr 1fr .8fr 1fr auto; gap: 12px; margin-top: 28px; padding: 18px; border-radius: 14px; background: #fff; color: #143345; }
+  .bk-events-search label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; min-width: 0; }
+  .bk-events-search input, .bk-events-search select { width: 100%; min-width: 0; padding: 10px; border: 1px solid #14334530; border-radius: 6px; background: #fff; }
+  @media (max-width: 960px) { .bk-events-search { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bk-events-search > button { grid-column: 1 / -1; } }
+  @media (max-width: 500px) { .bk-events-discovery-hero { padding: 22px; } .bk-events-search { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 720px) { .bk-collection-promo { grid-template-columns: minmax(0, 1fr); padding: 24px; } .bk-collection-promo > img { height: 240px; } }
 
   @media (max-width: 960px) {
     .bk-hero,
@@ -302,6 +324,7 @@ const staticStyles = `
 const navItems = [
   { label: 'Home', path: '/' },
   { label: 'Explore', path: '/Explore' },
+  { label: 'Collection', path: '/collection' },
   { label: 'Nomads', path: '/nomad-network' },
   { label: 'Events', path: '/Events' },
   { label: 'Search', path: '/search' },
@@ -435,8 +458,8 @@ const renderNav = activePath => `
   <div class="bk-nav-wrap">
     <div class="bk-nav">
       <a class="bk-brand" href="/">
-        <img src="/blue logo.png" alt="Blue Kottage" />
-        <span>Blue Kottage</span>
+        <img src="/blue logo.png" alt="Blu Kottage" />
+        <span>Blu Kottage</span>
       </a>
       <nav class="bk-nav-links" aria-label="Primary">
         ${navItems
@@ -470,117 +493,38 @@ const renderShell = ({ activePath, content, footerCopy }) => `
   </div>
 `;
 
-const renderHome = () => {
-  const home = websiteContent.home;
+const renderCollectionPromo = (landing = false) => `
+  <section class="bk-collection-promo" id="${landing ? 'collection-intro' : 'collection'}" tabindex="-1" aria-labelledby="collection-promo-heading">
+    <div>
+      <span class="bk-eyebrow">THE BLU KOTTAGE COLLECTION</span>
+      <${landing ? 'h1' : 'h2'} id="collection-promo-heading">Our properties. Your island escape.</${landing ? 'h1' : 'h2'}>
+      <p>Discover our signature collection of properties, exclusively owned and operated by Blu Kottage.</p>
+      <a class="bk-button" href="${landing ? '#collection-stays' : '/collection'}">${landing ? 'Explore our stays' : 'Discover Collection'} &rarr;</a>
+    </div>
+    <img src="/bk_icon_pack/Blu_kottage_collection.png" width="1280" height="1280" alt="" loading="${landing ? 'eager' : 'lazy'}" decoding="async" />
+  </section>`;
 
-  return renderShell({
-    activePath: '/',
+const renderCollection = () =>
+  renderShell({
+    activePath: '/collection',
+    footerCopy: 'Blu Kottage Collection. Owned by us. Designed around you.',
     content: `
-      <section class="bk-hero">
-        <div class="bk-hero-copy">
-          <span class="bk-eyebrow">${escapeHtml(home.eyebrow)}</span>
-          <h1>${escapeHtml(home.headline)}</h1>
-          <p class="bk-hero-description">${escapeHtml(home.description)}</p>
-          <div class="bk-hero-actions">
-            <a class="bk-button" href="/search">Search stays</a>
-            <a class="bk-button-secondary" href="/Events">See upcoming events</a>
-            <a class="bk-button-secondary" href="/nomad-network">Browse nomad stays</a>
-          </div>
-        </div>
-        <div class="bk-hero-panel">
-          <img src="/swift river.jpg" alt="Jamaica riverside escape" />
-          <div class="bk-hero-panel-copy">
-            <strong>Plan the stay with more context</strong>
-            <div>Find the property, the event, or the remote-work setup before you commit to the trip.</div>
-          </div>
-        </div>
-      </section>
-
-      <section class="bk-stat-row">
-        ${home.stats
-          .map(
-            stat => `
-              <div class="bk-stat">
-                <strong>${escapeHtml(stat.value)}</strong>
-                <div>${escapeHtml(stat.label)}</div>
-              </div>
-            `
-          )
-          .join('')}
-      </section>
-
-      <section class="bk-section">
-        <div class="bk-section-head">
-          <h2>Featured stays</h2>
-          <p>Build a stronger first impression before JavaScript loads, then hand off to the full search experience.</p>
-        </div>
-        <div class="bk-grid cols-3">
-          ${home.featuredStays
-            .map(
-              stay => `
-                <article class="bk-card">
-                  <img src="${escapeHtml(stay.image)}" alt="${escapeHtml(stay.name)}" />
-                  <div class="bk-card-copy">
-                    <span class="bk-card-label">${escapeHtml(stay.tag)}</span>
-                    <h3>${escapeHtml(stay.name)}</h3>
-                    <p>${escapeHtml(stay.summary)}</p>
-                    <div class="bk-card-foot">${escapeHtml(stay.location)} • ${escapeHtml(stay.price)}</div>
-                    <div class="bk-meta-list">
-                      <a class="bk-button" href="${escapeHtml(stay.link)}">Explore</a>
-                    </div>
-                  </div>
-                </article>
-              `
-            )
-            .join('')}
-        </div>
-      </section>
-
-      <section class="bk-section">
-        <div class="bk-section-head">
-          <h2>Why this becomes hybrid first</h2>
-          <p>The public site gets route-specific HTML, while host, admin, staff, and booking flows stay app-like and unchanged.</p>
-        </div>
-        <div class="bk-grid cols-3">
-          ${home.highlights
-            .map(
-              item => `
-                <article class="bk-tile">
-                  <div class="bk-tile-copy">
-                    <h3>${escapeHtml(item.title)}</h3>
-                    <p>${escapeHtml(item.body)}</p>
-                  </div>
-                </article>
-              `
-            )
-            .join('')}
-        </div>
-      </section>
-
-      <section class="bk-section">
-        <div class="bk-section-head">
-          <h2>Start from the kind of trip</h2>
-          <p>Static website sections can still guide guests toward the richer search pages behind them.</p>
-        </div>
-        <div class="bk-grid cols-3">
-          ${home.regions
-            .map(
-              region => `
-                <article class="bk-card">
-                  <img src="${escapeHtml(region.image)}" alt="${escapeHtml(region.title)}" />
-                  <div class="bk-card-copy">
-                    <h3>${escapeHtml(region.title)}</h3>
-                    <p>${escapeHtml(region.body)}</p>
-                  </div>
-                </article>
-              `
-            )
-            .join('')}
-        </div>
-      </section>
-    `,
+  ${renderCollectionPromo(true)}
+  <section class="bk-section" id="collection-stays">
+    <h2>The Blu Kottage Collection</h2>
+    <p>Owned by us. Designed around you.</p>
+    <p>Collection properties are exclusively owned and operated by Blu Kottage. Explore more places to stay across Jamaica while you plan your island escape.</p>
+    <a class="bk-button-secondary" href="/search">Explore all stays</a>
+  </section>`,
   });
-};
+
+const renderHome = () =>
+  require('./homepage-markup.cjs')({
+    renderShell,
+    renderCollectionPromo,
+    escapeHtml,
+    home: websiteContent.home,
+  });
 
 const renderSearch = () =>
   renderShell({
@@ -741,85 +685,10 @@ const renderNomads = () => {
 };
 
 const renderEvents = () =>
-  renderShell({
-    activePath: '/Events',
-    content: `
-      <section class="bk-hero">
-        <div class="bk-hero-copy">
-          <span class="bk-eyebrow">Upcoming in Jamaica</span>
-          <h1>Find the event before you book the stay.</h1>
-          <p class="bk-hero-description">The events route now gets real route HTML at build time, then the interactive event filters, ticket flows, coupon saving, and calendar actions load on top.</p>
-          <div class="bk-hero-actions">
-            <a class="bk-button" href="/search">Search stays nearby</a>
-            <a class="bk-button-secondary" href="/Explore">Explore the island</a>
-          </div>
-        </div>
-        <div class="bk-hero-panel">
-          <img src="${escapeHtml(eventsHeroSource?.image || '/Geejam2.jpg')}" alt="Featured Jamaica event" />
-          <div class="bk-hero-panel-copy">
-            <strong>${escapeHtml(eventsHeroSource?.title || 'Upcoming events')}</strong>
-            <div>${escapeHtml(eventsHeroSource?.summary || 'Browse festivals, nightlife, retreats, and cultural experiences across Jamaica.')}</div>
-          </div>
-        </div>
-      </section>
-
-      <section class="bk-section">
-        <div class="bk-section-head">
-          <h2>Featured events</h2>
-        </div>
-        <div class="bk-event-featured">
-          ${featuredEvents
-            .map(
-              event => `
-                <article class="bk-event-card">
-                  <img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.title)}" />
-                  <div class="bk-event-copy">
-                    <span class="bk-event-pill">${escapeHtml(event.category)}</span>
-                    <h3>${escapeHtml(event.title)}</h3>
-                    <p>${escapeHtml(event.summary)}</p>
-                    <div class="bk-event-meta">
-                      <div><strong>When:</strong> ${escapeHtml(formatEventRange(event))}</div>
-                      <div><strong>Where:</strong> ${escapeHtml(event.venue.name)}, ${escapeHtml(event.venue.city)}, ${escapeHtml(event.venue.parish)}</div>
-                      <div><strong>Tickets:</strong> ${escapeHtml(getEventPriceLabel(event))}</div>
-                    </div>
-                    <div class="bk-meta-list">
-                      <a class="bk-button" href="/Events/${escapeHtml(event.id)}">View event</a>
-                    </div>
-                  </div>
-                </article>
-              `
-            )
-            .join('')}
-        </div>
-      </section>
-
-      <section class="bk-section">
-        <div class="bk-section-head">
-          <h2>Upcoming events</h2>
-          <p>Every sample event detail page also gets its own prebuilt HTML file.</p>
-        </div>
-        <div class="bk-grid cols-3">
-          ${upcomingPublishedEvents
-            .map(
-              event => `
-                <article class="bk-card">
-                  <img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.title)}" />
-                  <div class="bk-card-copy">
-                    <span class="bk-card-label">${escapeHtml(event.category)}</span>
-                    <h3>${escapeHtml(event.title)}</h3>
-                    <p>${escapeHtml(event.summary)}</p>
-                    <div class="bk-card-foot">${escapeHtml(formatDate(event.startDate))} • ${escapeHtml(event.venue.city)}, ${escapeHtml(event.venue.parish)}</div>
-                    <div class="bk-meta-list">
-                      <a class="bk-button" href="/Events/${escapeHtml(event.id)}">View details</a>
-                    </div>
-                  </div>
-                </article>
-              `
-            )
-            .join('')}
-        </div>
-      </section>
-    `,
+  require('./events-homepage-markup.cjs')({
+    renderShell,
+    escapeHtml,
+    regions: websiteContent.home.regions,
   });
 
 const renderEventDetail = event =>
@@ -926,20 +795,6 @@ const renderEventDetail = event =>
               </div>
             </div>
           </section>
-          ${
-            event.coupon
-              ? `
-                <section class="bk-section">
-                  <div class="bk-detail-block">
-                    <h2>Coupon offer</h2>
-                    <p><strong>${escapeHtml(event.coupon.code)}</strong></p>
-                    <p>${escapeHtml(event.coupon.discountText)}</p>
-                    <p>${escapeHtml(event.coupon.description)}</p>
-                  </div>
-                </section>
-              `
-              : ''
-          }
         </div>
       </section>
     `,
@@ -947,6 +802,7 @@ const renderEventDetail = event =>
 
 writeRoute('/', routeMeta['/'], renderHome());
 writeRoute('/search', routeMeta['/search'], renderSearch());
+writeRoute('/collection', routeMeta['/collection'], renderCollection());
 writeRoute('/Explore', routeMeta['/Explore'], renderExplore());
 writeRoute('/nomad-network', routeMeta['/nomad-network'], renderNomads());
 writeRoute('/Events', routeMeta['/Events'], renderEvents());
@@ -965,5 +821,5 @@ publishedEvents.forEach(event => {
 });
 
 console.log(
-  `Generated prerendered public pages for ${publishedEvents.length + 5} routes.`
+  `Generated prerendered public pages for ${publishedEvents.length + 6} routes.`
 );

@@ -72,3 +72,26 @@ test('controlled selection follows the parent and first zone wins overlapping me
   rerender(<BoundaryMap {...props} selectedId="a" />);
   expect(alpha).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('zooms to the selected zone or parish and restores the full map when cleared', () => {
+  const zones = [{ id: 'alpha', label: 'Alpha zone', color: '#123456', members: ['a'] }];
+  const props = { data, getFeatureId, getFeatureLabel, zones, onZoneSelect: jest.fn() };
+  const { container, rerender } = render(<BoundaryMap {...props} />);
+  const zoom = () => {
+    const transform = (container.querySelector('.boundary-map__zoom') as SVGGElement).style.transform;
+    const [, x, y] = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(transform)!;
+    return { scale: Number(/scale\(([-\d.]+)\)/.exec(transform)![1]), x: Number(x), y: Number(y) };
+  };
+  expect(zoom()).toEqual({ scale: 1, x: 0, y: 0 });
+  rerender(<BoundaryMap {...props} selectedZoneId="alpha" />);
+  const zoneZoom = zoom();
+  expect(zoneZoom.scale).toBeGreaterThan(1);
+  expect(zoneZoom.scale).toBeLessThanOrEqual(5);
+  rerender(<BoundaryMap {...props} selectedZoneId={null} selectedId="b" />);
+  const parishZoom = zoom();
+  expect(parishZoom.scale).toBeGreaterThan(1);
+  expect(parishZoom.x).toBeLessThan(0);
+  expect(parishZoom.y).toBeLessThanOrEqual(0);
+  rerender(<BoundaryMap {...props} selectedZoneId={null} selectedId={null} />);
+  expect(zoom()).toEqual({ scale: 1, x: 0, y: 0 });
+});

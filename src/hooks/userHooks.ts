@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ref, get, set, update, remove } from 'firebase/database';
 import { database } from '../firebase';
 import { IUser } from '../../public/QuickType';
+import { isMockApiEnabled } from '../mockApi/config';
 
 export interface UserWithStats extends IUser {
   userId: string;
@@ -19,6 +20,10 @@ export const useGetAllUsers = () => {
   return useQuery({
     queryKey: ['allUsers'],
     queryFn: async () => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        return mockApi.listUsers();
+      }
       const usersRef = ref(database, 'users');
       const snapshot = await get(usersRef);
 
@@ -47,6 +52,10 @@ export const useGetUserStats = () => {
   return useQuery({
     queryKey: ['userStats'],
     queryFn: async () => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        return mockApi.getUserStats();
+      }
       const usersRef = ref(database, 'users');
       const reservationsRef = ref(database, 'reservations');
 
@@ -121,6 +130,10 @@ export const useGetRecentUserActivities = () => {
   return useQuery({
     queryKey: ['recentUserActivities'],
     queryFn: async () => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        return mockApi.listRecentActivities();
+      }
       const usersRef = ref(database, 'users');
       const reservationsRef = ref(database, 'reservations');
 

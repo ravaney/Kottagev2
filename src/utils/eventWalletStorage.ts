@@ -13,15 +13,12 @@ export interface StoredEventTicketOrder {
 }
 
 export interface EventWalletRecord {
-  savedCouponIds: string[];
   ticketOrders: StoredEventTicketOrder[];
 }
 
-export const SAVED_EVENT_COUPON_STORAGE_KEY = 'bk-saved-event-coupons';
 export const EVENT_TICKET_ORDER_STORAGE_KEY = 'bk-ticket-orders';
 
 export const emptyEventWallet: EventWalletRecord = {
-  savedCouponIds: [],
   ticketOrders: [],
 };
 
@@ -37,26 +34,6 @@ const parseStoredArray = <T>(value: string | null): T[] => {
     console.warn('Unable to parse legacy event wallet storage.', error);
     return [];
   }
-};
-
-const normalizeSavedCouponIds = (value: unknown): string[] => {
-  if (Array.isArray(value)) {
-    return Array.from(
-      new Set(
-        value.filter((couponId): couponId is string => {
-          return typeof couponId === 'string' && couponId.trim().length > 0;
-        })
-      )
-    );
-  }
-
-  if (value && typeof value === 'object') {
-    return normalizeSavedCouponIds(
-      Object.values(value as Record<string, unknown>)
-    );
-  }
-
-  return [];
 };
 
 const normalizeTicketOrder = (
@@ -120,13 +97,11 @@ export const normalizeEventWallet = (value: unknown): EventWalletRecord => {
   const raw = value as Partial<EventWalletRecord>;
 
   return {
-    savedCouponIds: normalizeSavedCouponIds(raw.savedCouponIds),
     ticketOrders: normalizeTicketOrders(raw.ticketOrders),
   };
 };
 
 export const serializeEventWallet = (wallet: EventWalletRecord) => ({
-  savedCouponIds: normalizeSavedCouponIds(wallet.savedCouponIds),
   ticketOrders: normalizeTicketOrders(wallet.ticketOrders),
 });
 
@@ -138,9 +113,6 @@ export const mergeEventWallets = (
   secondary: EventWalletRecord
 ): EventWalletRecord => {
   return {
-    savedCouponIds: Array.from(
-      new Set([...primary.savedCouponIds, ...secondary.savedCouponIds])
-    ),
     ticketOrders: normalizeTicketOrders([
       ...primary.ticketOrders,
       ...secondary.ticketOrders,
@@ -149,19 +121,7 @@ export const mergeEventWallets = (
 };
 
 export const getEventWalletCount = (wallet: EventWalletRecord) =>
-  wallet.savedCouponIds.length + wallet.ticketOrders.length;
-
-export const readLegacySavedEventCouponIds = (): string[] => {
-  if (typeof window === 'undefined') {
-    return [];
-  }
-
-  return normalizeSavedCouponIds(
-    parseStoredArray<string>(
-      window.localStorage.getItem(SAVED_EVENT_COUPON_STORAGE_KEY)
-    )
-  );
-};
+  wallet.ticketOrders.length;
 
 export const readLegacyStoredEventTicketOrders =
   (): StoredEventTicketOrder[] => {
@@ -177,16 +137,12 @@ export const readLegacyStoredEventTicketOrders =
   };
 
 export const readLegacyEventWallet = (): EventWalletRecord => ({
-  savedCouponIds: readLegacySavedEventCouponIds(),
   ticketOrders: readLegacyStoredEventTicketOrders(),
 });
 
 export const hasLegacyEventWalletData = () => {
   const legacyWallet = readLegacyEventWallet();
-  return (
-    legacyWallet.savedCouponIds.length > 0 ||
-    legacyWallet.ticketOrders.length > 0
-  );
+  return legacyWallet.ticketOrders.length > 0;
 };
 
 export const clearLegacyEventWalletStorage = () => {
@@ -194,6 +150,5 @@ export const clearLegacyEventWalletStorage = () => {
     return;
   }
 
-  window.localStorage.removeItem(SAVED_EVENT_COUPON_STORAGE_KEY);
   window.localStorage.removeItem(EVENT_TICKET_ORDER_STORAGE_KEY);
 };

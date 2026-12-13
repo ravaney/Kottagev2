@@ -1,4 +1,4 @@
-import { AdminPageHeader, StaffPortalOnly } from '../Admin/AdminHeaderContext';
+import { AdminPageWorkspace, AdminPageHeader, StaffPortalOnly } from '../Admin/AdminHeaderContext';
 import React, { useState } from 'react';
 import {
   Box,
@@ -41,74 +41,15 @@ import {
   Block as BlockIcon
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-
-interface Review {
-  id: number;
-  propertyName: string;
-  guestName: string;
-  hostName: string;
-  rating: number;
-  comment: string;
-  date: string;
-  status: 'pending' | 'approved' | 'flagged' | 'removed';
-  flags: string[];
-  type: 'guest-review' | 'host-review';
-}
-
-// Mock data for reviews
-const mockReviews: Review[] = [
-  {
-    id: 1,
-    propertyName: 'Sunset Villa',
-    guestName: 'John Smith',
-    hostName: 'Sarah Johnson',
-    rating: 1,
-    comment: 'Absolutely terrible place! The host was rude and the property was dirty. This is fake and I want my money back immediately!',
-    date: '2024-01-15',
-    status: 'flagged',
-    flags: ['Inappropriate language', 'Fake review'],
-    type: 'guest-review'
-  },
-  {
-    id: 2,
-    propertyName: 'Mountain Cabin',
-    guestName: 'Emily Davis',
-    hostName: 'Mike Wilson',
-    rating: 5,
-    comment: 'Amazing stay! The cabin was clean, cozy, and had everything we needed. Mike was a wonderful host.',
-    date: '2024-01-14',
-    status: 'pending',
-    flags: [],
-    type: 'guest-review'
-  },
-  {
-    id: 3,
-    propertyName: 'Beach House',
-    guestName: 'Alex Turner',
-    hostName: 'Lisa Chen',
-    rating: 2,
-    comment: 'Guest was extremely disrespectful and left the place in terrible condition. Would not recommend.',
-    date: '2024-01-13',
-    status: 'flagged',
-    flags: ['Potential retaliation'],
-    type: 'host-review'
-  },
-  {
-    id: 4,
-    propertyName: 'City Loft',
-    guestName: 'Maria Garcia',
-    hostName: 'Tom Anderson',
-    rating: 4,
-    comment: 'Great location and clean apartment. Tom was responsive and helpful throughout our stay.',
-    date: '2024-01-12',
-    status: 'approved',
-    flags: [],
-    type: 'guest-review'
-  }
-];
+import { useModerationReviews } from '../../hooks/useModerationReviews';
+import type { ModerationReview as Review } from '../../hooks/useModerationReviews';
+import { BuzzModerationQueue } from '../Events/IslandBuzz';
+import { useUserClaims } from '../../hooks/useUserClaims';
 
 export default function ReviewModeration() {
   const navigate = useNavigate();
+  const { claims } = useUserClaims();
+  const { data: reviews = [] } = useModerationReviews();
   const [currentTab, setCurrentTab] = useState(0);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const [replyDialogOpen, setReplyDialogOpen] = useState(false);
@@ -136,11 +77,11 @@ export default function ReviewModeration() {
 
   const filteredReviews = () => {
     switch(currentTab) {
-      case 0: return mockReviews.filter(r => r.status === 'pending');
-      case 1: return mockReviews.filter(r => r.status === 'flagged');
-      case 2: return mockReviews.filter(r => r.status === 'approved');
-      case 3: return mockReviews.filter(r => r.status === 'removed');
-      default: return mockReviews;
+      case 0: return reviews.filter(r => r.status === 'pending');
+      case 1: return reviews.filter(r => r.status === 'flagged');
+      case 2: return reviews.filter(r => r.status === 'approved');
+      case 3: return reviews.filter(r => r.status === 'removed');
+      default: return reviews;
     }
   };
 
@@ -167,10 +108,10 @@ export default function ReviewModeration() {
   };
 
   const tabCounts = {
-    pending: mockReviews.filter(r => r.status === 'pending').length,
-    flagged: mockReviews.filter(r => r.status === 'flagged').length,
-    approved: mockReviews.filter(r => r.status === 'approved').length,
-    removed: mockReviews.filter(r => r.status === 'removed').length
+    pending: reviews.filter(r => r.status === 'pending').length,
+    flagged: reviews.filter(r => r.status === 'flagged').length,
+    approved: reviews.filter(r => r.status === 'approved').length,
+    removed: reviews.filter(r => r.status === 'removed').length
   };
 
   return (
@@ -200,7 +141,7 @@ export default function ReviewModeration() {
       </AppBar></StaffPortalOnly>
 
       {/* Page Content */}
-      <Box sx={{ p: 3, flexGrow: 1 }}>
+      <AdminPageWorkspace sx={{ p: 3, flexGrow: 1 }}>
         {/* Header */}
         <AdminPageHeader title="Review Moderation" description="Monitor and moderate guest and host reviews to maintain platform integrity." eyebrow="STAFF OPERATIONS / REVIEWS" icon="review-moderation" actions={<IconButton color="inherit" size="small">
             <NotificationsIcon />
@@ -383,7 +324,8 @@ export default function ReviewModeration() {
             ))}
           </List>
         </Paper>
-      </Box>
+        {claims?.isEmployee === true && claims?.isActive === true && ['admin', 'super_admin'].includes(claims?.role) && <Paper sx={{ p: 3, mt: 3 }}><BuzzModerationQueue /></Paper>}
+      </AdminPageWorkspace>
 
       {/* Reply Dialog */}
       <Dialog open={replyDialogOpen} onClose={() => setReplyDialogOpen(false)} maxWidth="md" fullWidth>

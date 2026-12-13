@@ -57,6 +57,9 @@
 .boundary-map__selection-halo { stroke: #fff; stroke-width: 7; stroke-linejoin: round; }
 .boundary-map__selection-outline { stroke: #007eae; stroke-width: 3.5; stroke-linejoin: round; }
 
+.boundary-map__zoom { transform-box: view-box; transform-origin: 0 0; transition: transform 420ms cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) { .boundary-map__zoom { transition: none; } }
+
 .boundary-map__region.is-parish-hovered, .boundary-map__area.is-parish-hovered { stroke: #007eae; stroke-width: 2.5; }
 .boundary-map__partial.is-parish-hovered { filter: brightness(.85); }
 

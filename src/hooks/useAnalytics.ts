@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { httpsCallable } from 'firebase/functions';
 import { functions, auth } from '../firebase';
+import { isMockApiEnabled } from '../mockApi/config';
 
 // Property Analytics Interface (matches the one in Cloud Functions)
 export interface PropertyAnalytics {
@@ -67,6 +68,12 @@ export const usePropertyAnalytics = (propertyId: string) => {
   return useQuery<PropertyAnalytics>({
     queryKey: ['propertyAnalytics', propertyId],
     queryFn: async () => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        const mockAnalytics = await mockApi.getPropertyAnalytics(propertyId);
+        if (!mockAnalytics) throw new Error('Analytics not found for this property');
+        return mockAnalytics;
+      }
       const getPropertyAnalytics = httpsCallable(functions, 'getPropertyAnalytics');
       const result = await getPropertyAnalytics({
         propertyId,
@@ -74,7 +81,7 @@ export const usePropertyAnalytics = (propertyId: string) => {
       });
       return result.data as PropertyAnalytics;
     },
-    enabled: !!propertyId && !!auth.currentUser?.uid,
+    enabled: !!propertyId && (isMockApiEnabled() || !!auth.currentUser?.uid),
     staleTime: 5 * 60 * 1000, // 5 minutes
     retry: 2
   });
@@ -85,6 +92,10 @@ export const useMultiplePropertyAnalytics = (propertyIds: string[]) => {
   return useQuery<PropertyAnalytics[]>({
     queryKey: ['multiplePropertyAnalytics', propertyIds],
     queryFn: async () => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        return mockApi.listPropertyAnalytics(propertyIds);
+      }
       const getPropertyAnalytics = httpsCallable(functions, 'getPropertyAnalytics');
       
       const analyticsPromises = propertyIds.map(async (propertyId) => {
@@ -103,7 +114,7 @@ export const useMultiplePropertyAnalytics = (propertyIds: string[]) => {
       const results = await Promise.all(analyticsPromises);
       return results.filter(result => result !== null) as PropertyAnalytics[];
     },
-    enabled: propertyIds.length > 0 && !!auth.currentUser?.uid,
+    enabled: propertyIds.length > 0 && (isMockApiEnabled() || !!auth.currentUser?.uid),
     staleTime: 5 * 60 * 1000,
     retry: 1
   });
@@ -114,6 +125,10 @@ export const useAnalyticsSummary = (propertyIds: string[]) => {
   return useQuery<AnalyticsSummary>({
     queryKey: ['analyticsSummary', propertyIds],
     queryFn: async () => {
+      if (isMockApiEnabled()) {
+        const { mockApi } = await import('../mockApi');
+        return mockApi.getAnalyticsSummary();
+      }
       const getPropertyAnalytics = httpsCallable(functions, 'getPropertyAnalytics');
       
       const analyticsPromises = propertyIds.map(async (propertyId) => {
@@ -155,7 +170,7 @@ export const useAnalyticsSummary = (propertyIds: string[]) => {
 
       return summary;
     },
-    enabled: propertyIds.length > 0 && !!auth.currentUser?.uid,
+    enabled: propertyIds.length > 0 && (isMockApiEnabled() || !!auth.currentUser?.uid),
     staleTime: 5 * 60 * 1000,
     retry: 1
   });

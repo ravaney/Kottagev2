@@ -11,6 +11,8 @@ import {
   Typography,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { AdminDetailHeader, adminDetailPanelSx } from './AdminPrimitives';
+import { adminTokens } from '../../adminTheme';
 import BoundaryMap, {
   BoundaryCollection,
   BoundaryMapPoint,
@@ -48,12 +50,14 @@ interface CoverageAssignment {
 }
 interface RegionalCoverageMapProps {
   assignments: CoverageAssignment[];
+  initialZoneId?: string;
   onAssign: (name: string, type: 'parish' | 'regional') => void;
   zones?: MapZone[];
 }
 
 export default function RegionalCoverageMap({
   assignments,
+  initialZoneId,
   onAssign,
   zones: customZones,
 }: RegionalCoverageMapProps) {
@@ -63,7 +67,7 @@ export default function RegionalCoverageMap({
     [customZones]
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
+  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(initialZoneId ?? null);
   const {
     data: properties = [],
     isPending,
@@ -158,23 +162,21 @@ export default function RegionalCoverageMap({
   return (
     <Box
       sx={{
-        height: '100%',
+        height: { xs: 'auto', lg: '100%' },
         minHeight: 0,
         display: 'grid',
         gridTemplateColumns: {
           xs: '1fr',
-          md: showDetails ? 'minmax(0, 1fr) 360px' : 'minmax(0, 1fr)',
+          lg: showDetails ? 'minmax(0, 1fr) minmax(0, ' + adminTokens.layout.drawerWidth + 'px)' : 'minmax(0, 1fr)',
         },
         gridTemplateRows: {
-          xs: showDetails
-            ? 'minmax(180px, 1fr) minmax(0, 320px)'
-            : 'minmax(0, 1fr)',
-          md: 'minmax(0, 1fr)',
+          xs: 'auto',
+          lg: 'minmax(0, 1fr)',
         },
         overflow: 'hidden',
       }}
     >
-      <Box sx={{ minHeight: 0, minWidth: 0, px: 1, pb: 1 }}>
+      <Box sx={{ height: { xs: 440, lg: '100%' }, minHeight: 0, minWidth: 0, px: 1, pb: 1 }}>
         <BoundaryMap
           data={boundaries}
           getFeatureId={getParishId}
@@ -202,41 +204,16 @@ export default function RegionalCoverageMap({
         <Box
           role="complementary"
           aria-label="Area details"
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            minHeight: 0,
-            overflow: 'hidden',
-            borderLeft: { md: '1px solid #e2e9ef' },
-            borderTop: { xs: '1px solid #e2e9ef', md: 0 },
-            backgroundColor: '#fff',
-          }}
+          sx={adminDetailPanelSx}
         >
-          <Box
-            sx={{
-              flexShrink: 0,
-              px: 2,
-              py: 1.5,
-              borderBottom: '1px solid #e2e9ef',
-              backgroundColor: '#fafcfd',
-            }}
-          >
-            <Typography variant="overline" color="text.secondary">
-              {selectedZone ? 'Regional operations' : 'Parish details'}
-            </Typography>
-            <Typography variant="h6" sx={{ lineHeight: 1.3 }}>
-              {title}
-            </Typography>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ display: 'block', mt: 0.25 }}
-            >
-              {parishFeatures.map(getParishLabel).join(' · ')}
-            </Typography>
-          </Box>
-
-          <Box sx={{ flex: '1 1 0', minHeight: 0, overflow: 'auto', p: 2 }}>
+          <AdminDetailHeader
+            title={title}
+            subtitle={selectedZone ? 'Regional operations' : 'Parish details'}
+            description={parishFeatures.map(getParishLabel).join(', ')}
+            close={() => { setSelectedId(null); setSelectedZoneId(null); }}
+            closeLabel="Close area details"
+          />
+          <Box sx={{ flex: { xs: '0 0 auto', lg: '1 1 0' }, minHeight: 0, overflow: { xs: 'visible', lg: 'auto' }, p: 2 }}>
             <Box
               sx={{
                 display: 'grid',
@@ -250,7 +227,8 @@ export default function RegionalCoverageMap({
                   px: 1,
                   py: 1.25,
                   textAlign: 'center',
-                  border: '1px solid #e2e9ef',
+                  border: 1,
+                    borderColor: 'divider',
                   borderRadius: 2,
                 }}
               >
@@ -262,7 +240,7 @@ export default function RegionalCoverageMap({
                     fontSize: isPending || isError ? '0.95rem' : '1.5rem',
                     fontWeight: 700,
                     lineHeight: 1.2,
-                    color: '#173746',
+                    color: 'text.primary',
                     overflowWrap: 'anywhere',
                   }}
                 >
@@ -278,7 +256,8 @@ export default function RegionalCoverageMap({
                   px: 1,
                   py: 1.25,
                   textAlign: 'center',
-                  border: '1px solid #e2e9ef',
+                  border: 1,
+                    borderColor: 'divider',
                   borderRadius: 2,
                 }}
               >
@@ -287,7 +266,7 @@ export default function RegionalCoverageMap({
                     fontSize: '1.5rem',
                     fontWeight: 700,
                     lineHeight: 1.2,
-                    color: '#173746',
+                    color: 'text.primary',
                   }}
                 >
                   {isPending ? '…' : isError ? '—' : uniqueStaff.length}
@@ -302,7 +281,8 @@ export default function RegionalCoverageMap({
                   px: 1,
                   py: 1.25,
                   textAlign: 'center',
-                  border: '1px solid #e2e9ef',
+                  border: 1,
+                    borderColor: 'divider',
                   borderRadius: 2,
                 }}
               >
@@ -311,7 +291,7 @@ export default function RegionalCoverageMap({
                     fontSize: '1.5rem',
                     fontWeight: 700,
                     lineHeight: 1.2,
-                    color: '#173746',
+                    color: 'text.primary',
                   }}
                 >
                   —
@@ -374,9 +354,10 @@ export default function RegionalCoverageMap({
                       justifyContent: 'space-between',
                       gap: 1,
                       p: 1.5,
-                      border: '1px solid #e2e9ef',
+                      border: 1,
+                    borderColor: 'divider',
                       borderRadius: 2,
-                      backgroundColor: '#fafcfd',
+                      backgroundColor: 'action.hover',
                     }}
                   >
                     <Typography variant="body2" color="text.secondary">
@@ -399,7 +380,8 @@ export default function RegionalCoverageMap({
                         gap: 1.5,
                         p: 1.5,
                         mb: 1,
-                        border: '1px solid #e2e9ef',
+                        border: 1,
+                    borderColor: 'divider',
                         borderRadius: 2,
                       }}
                     >
@@ -408,8 +390,8 @@ export default function RegionalCoverageMap({
                           width: 34,
                           height: 34,
                           fontSize: '0.85rem',
-                          bgcolor: '#e3f2fd',
-                          color: '#173746',
+                          bgcolor: 'action.selected',
+                          color: 'text.primary',
                         }}
                       >
                         {initials(item.staffName)}
@@ -458,7 +440,8 @@ export default function RegionalCoverageMap({
                   elevation={0}
                   sx={{
                     mb: 1,
-                    border: '1px solid #e2e9ef',
+                    border: 1,
+                    borderColor: 'divider',
                     borderRadius: '8px !important',
                     '&:before': { display: 'none' },
                   }}
@@ -561,8 +544,8 @@ export default function RegionalCoverageMap({
                       width: 30,
                       height: 30,
                       fontSize: '0.75rem',
-                      bgcolor: '#e3f2fd',
-                      color: '#173746',
+                      bgcolor: 'action.selected',
+                      color: 'text.primary',
                     }}
                   >
                     {initials(staff.name)}
@@ -602,7 +585,8 @@ export default function RegionalCoverageMap({
               elevation={0}
               sx={{
                 mt: 2.5,
-                border: '1px solid #e2e9ef',
+                border: 1,
+                    borderColor: 'divider',
                 borderRadius: '8px !important',
                 '&:before': { display: 'none' },
               }}

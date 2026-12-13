@@ -2,6 +2,7 @@ import React from 'react';
 import { get, onValue, ref, set } from 'firebase/database';
 import { database } from '../firebase';
 import { useAuth } from './useAuth';
+import { isMockApiEnabled } from '../mockApi/config';
 import {
   emptyEventWallet,
   EventWalletRecord,
@@ -16,14 +17,37 @@ import {
 } from '../utils/eventWalletStorage';
 
 const getEventWalletPath = (uid: string) => `users/${uid}/eventWallet`;
+const demoWalletKey = 'blu-kottage.demo-event-wallet';
+const demoWalletChanged = 'blu-kottage-demo-wallet-changed';
+const readDemoWallet = () => {
+  try {
+    return normalizeEventWallet(
+      JSON.parse(window.sessionStorage.getItem(demoWalletKey) || 'null')
+    );
+  } catch {
+    return emptyEventWallet;
+  }
+};
 
 export const useEventWallet = () => {
   const { uid, loading: authLoading } = useAuth();
-  const [wallet, setWallet] = React.useState<EventWalletRecord>(emptyEventWallet);
+  const mockMode = isMockApiEnabled();
+  const [wallet, setWallet] =
+    React.useState<EventWalletRecord>(emptyEventWallet);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
+    if (mockMode) {
+      const sync = () => {
+        setWallet(readDemoWallet());
+        setLoading(false);
+        setError(null);
+      };
+      sync();
+      window.addEventListener(demoWalletChanged, sync);
+      return () => window.removeEventListener(demoWalletChanged, sync);
+    }
     let active = true;
     let unsubscribe: (() => void) | undefined;
 
@@ -77,7 +101,9 @@ export const useEventWallet = () => {
               return;
             }
 
-            setError(subscriptionError.message || 'Unable to sync event wallet.');
+            setError(
+              subscriptionError.message || 'Unable to sync event wallet.'
+            );
             setLoading(false);
           }
         );
@@ -103,12 +129,23 @@ export const useEventWallet = () => {
       active = false;
       unsubscribe?.();
     };
-  }, [authLoading, uid]);
+  }, [authLoading, uid, mockMode]);
 
   const persistWallet = React.useCallback(
-    async (updater: (currentWallet: EventWalletRecord) => EventWalletRecord) => {
+    async (
+      updater: (currentWallet: EventWalletRecord) => EventWalletRecord
+    ) => {
       if (!uid) {
         throw new Error('AUTH_REQUIRED');
+      }
+      if (mockMode) {
+        const next = updater(readDemoWallet());
+        window.sessionStorage.setItem(
+          demoWalletKey,
+          JSON.stringify(serializeEventWallet(next))
+        );
+        window.dispatchEvent(new Event(demoWalletChanged));
+        return next;
       }
 
       const walletRef = ref(database, getEventWalletPath(uid));
@@ -127,36 +164,7 @@ export const useEventWallet = () => {
 
       return nextWallet;
     },
-    [uid]
-  );
-
-  const toggleSavedCoupon = React.useCallback(
-    async (eventId: string) => {
-      const nextWallet = await persistWallet(currentWallet => {
-        const hasCoupon = currentWallet.savedCouponIds.includes(eventId);
-        return {
-          ...currentWallet,
-          savedCouponIds: hasCoupon
-            ? currentWallet.savedCouponIds.filter(id => id !== eventId)
-            : [...currentWallet.savedCouponIds, eventId],
-        };
-      });
-
-      return nextWallet.savedCouponIds;
-    },
-    [persistWallet]
-  );
-
-  const removeSavedCoupon = React.useCallback(
-    async (eventId: string) => {
-      const nextWallet = await persistWallet(currentWallet => ({
-        ...currentWallet,
-        savedCouponIds: currentWallet.savedCouponIds.filter(id => id !== eventId),
-      }));
-
-      return nextWallet.savedCouponIds;
-    },
-    [persistWallet]
+    [uid, mockMode]
   );
 
   const saveTicketOrder = React.useCallback(
@@ -172,15 +180,11 @@ export const useEventWallet = () => {
   );
 
   return {
-    wallet,
-    savedCouponIds: wallet.savedCouponIds,
     ticketOrders: wallet.ticketOrders,
     totalCount: getEventWalletCount(wallet),
     loading: authLoading || loading,
     error,
     isAuthenticated: !!uid,
-    toggleSavedCoupon,
-    removeSavedCoupon,
     saveTicketOrder,
   };
 };

@@ -31,7 +31,7 @@ const zones: MapZone[] = [{
 - `selectedId` / `onSelect`: controlled parish selection; omit `selectedId` for internal selection. `selectedZoneId` / `onZoneSelect` controls region selection. Pass null to clear. `onHover` receives a parish feature or null.
 - `title` / `className`: heading and additional container class.
 
-Hover/focus highlights; clicking or Enter/Space selects. Other areas dim while remaining clickable. Transparent partial areas become opaque on hover and return to transparency afterward. Clear selection restores all colors. Geometry projection and hit-testing helpers are independent of application services.
+Hover/focus highlights; clicking or Enter/Space selects. Selecting a zone or parish zooms the map to that shape (up to 5x, animated, disabled under `prefers-reduced-motion`); clearing the selection restores the full map. Place dots and labels keep their on-screen size while zoomed. Other areas dim while remaining clickable. Transparent partial areas become opaque on hover and return to transparency afterward. Clear selection restores all colors. Geometry projection and hit-testing helpers are independent of application services.
 
 ## Jamaica data and active boundary
 

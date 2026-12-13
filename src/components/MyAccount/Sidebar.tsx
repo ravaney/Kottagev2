@@ -25,14 +25,26 @@ export default function Sidebar() {
   const { appUser } = useAuth();
   const location = useLocation();
 
-  const menuItems = [
+  const menuItems: Array<{
+    path: string;
+    icon: typeof DashboardIcon;
+    label: string;
+    /** Uses the raspberry accent instead of the default cerulean. */
+    accent?: boolean;
+  }> = [
     { path: '/MyAccount/Dashboard', icon: DashboardIcon, label: 'Dashboard' },
     { path: '/MyAccount/Profile', icon: AccountBoxIcon, label: 'My Account' },
-    { path: '/MyAccount/Favourites', icon: FavoriteIcon, label: 'Favourites' },
     {
-      path: '/MyAccount/TicketsAndCoupons',
+      path: '/MyAccount/Favourites',
+      icon: FavoriteIcon,
+      label: 'Favourites',
+      accent: true,
+    },
+    {
+      path: '/MyAccount/TicketsAndPerks',
       icon: LocalActivityIcon,
-      label: 'Tickets & Coupons',
+      label: 'Tickets & perks',
+      accent: true,
     },
     { path: '/MyAccount/Settings', icon: SettingsIcon, label: 'Settings' },
   ];
@@ -130,7 +142,9 @@ export default function Sidebar() {
                 color: isActive ? 'white' : 'inherit',
                 transition: 'all 0.3s ease',
                 '&:hover': {
-                  backgroundColor: isActive ? Colors.cerulean : `${Colors.cerulean}15`,
+                  backgroundColor: isActive
+                    ? Colors.cerulean
+                    : `${Colors.cerulean}15`,
                   transform: 'translateX(4px)',
                 },
                 textDecoration: 'none',
@@ -141,9 +155,9 @@ export default function Sidebar() {
                   sx={{
                     color: isActive
                       ? 'white'
-                      : item.label === 'Favourites' || item.label === 'Tickets & Coupons'
-                      ? Colors.raspberry
-                      : Colors.cerulean,
+                      : item.accent
+                        ? Colors.raspberry
+                        : Colors.cerulean,
                     fontSize: 22,
                   }}
                 />
@@ -162,4 +176,3 @@ export default function Sidebar() {
     </Paper>
   );
 }
-

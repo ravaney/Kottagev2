@@ -1,0 +1,775 @@
+/* ==========================================================================
+   Tickets & perks wallet — single consolidated layer.
+
+   Layout model: the page is a fixed-height column. The toolbar holds the
+   title, tab pills and CTA; the shelf is one horizontal row of fixed-width
+   cards that scrolls sideways; the guide strip sits underneath.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ shell */
+.tk-page {
+  --tk-ink: #102c3c;
+  --tk-muted: #526b7b;
+  --tk-line: #e4ecef;
+  --tk-teal: #007d95;
+  --tk-teal-dark: #006a80;
+  --tk-gold: #ffc928;
+  --tk-tile: #e8f4f5;
+  --tk-ticket-card-height: 520px;
+  --tk-perk-card-height: 455px;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  height: calc(100dvh - 96px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 18px 22px 16px;
+  background: transparent;
+  color: var(--tk-ink);
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+/* ----------------------------------------------------------------- toolbar */
+.tk-wallet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--tk-line);
+}
+.tk-wallet-title {
+  min-width: 0;
+}
+.tk-wallet-title h1 {
+  margin: 0;
+  font:
+    700 clamp(22px, 2vw, 30px)/1.2 'League Spartan',
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.tk-wallet-title p {
+  margin: 2px 0 0;
+  color: var(--tk-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Pill tabs */
+.tk-page .tk-wallet-heading .tk-wallet-tabs {
+  flex: none;
+  align-self: center;
+  min-height: 40px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 9px;
+  background: #e7efef;
+  box-shadow: none;
+}
+.tk-page .tk-wallet-heading .MuiTab-root {
+  min-height: 36px;
+  min-width: 0;
+  padding: 6px 12px;
+  color: var(--tk-muted);
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: none;
+}
+.tk-page .tk-wallet-heading .MuiTab-iconWrapper {
+  margin-right: 6px;
+  font-size: 18px;
+}
+.tk-page .tk-wallet-heading .MuiTab-iconWrapper svg {
+  width: 18px;
+  height: 18px;
+}
+.tk-page .tk-wallet-heading .MuiTab-root.Mui-selected {
+  border-radius: 7px;
+  background: #fff;
+  color: #006c78;
+}
+.tk-page .tk-wallet-heading .MuiTabs-indicator {
+  display: none;
+}
+
+.tk-page .tk-wallet-heading .tk-cta {
+  margin-left: auto;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tk-teal-dark);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: none;
+  box-shadow: none;
+}
+.tk-page .tk-wallet-heading .tk-cta:hover {
+  background: var(--tk-tile);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------- shelf */
+.tk-page .tk-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  scroll-snap-type: none;
+}
+.tk-page .tk-section {
+  display: none;
+}
+.tk-page .tk-section:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+}
+.tk-page .tk-section-head {
+  display: none;
+}
+
+/* One horizontal row; cards scroll instead of wrapping. */
+.tk-page .tk-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: start;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+}
+
+/* -------------------------------------------------------------- ticket card */
+.tk-page .tk-card {
+  position: relative;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 340px;
+  height: var(--tk-ticket-card-height);
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-self: start;
+  gap: 0;
+  padding: 0;
+  border: 1px solid #cbdfe0;
+  border-top: 6px solid var(--tk-teal);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fffefb;
+  box-shadow: 0 10px 24px -20px #0b2c3d4d;
+}
+.tk-page .tk-card-media {
+  position: relative;
+  flex: 0 0 112px;
+  height: 112px;
+  min-height: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: linear-gradient(120deg, #10324c, #287f87);
+}
+.tk-page .tk-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tk-page .tk-card-media-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tk-next-up {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tk-gold);
+  color: #143345;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px #0b2c3d33;
+}
+.tk-page .tk-card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 10px;
+  overflow: hidden;
+}
+.tk-page .tk-card-body > * {
+  flex-shrink: 0;
+}
+.tk-page .tk-card-body h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0 0 6px;
+  font:
+    700 19px/1.18 'League Spartan',
+    'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.tk-page .tk-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 7px;
+  margin: 0 0 8px;
+  color: var(--tk-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.tk-page .tk-card-meta svg {
+  font-size: 14px;
+}
+.tk-dot {
+  color: #b9cdd4;
+}
+.tk-ticket-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0 0 8px;
+  color: var(--tk-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+/* Badges */
+.tk-page .tk-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--tk-line);
+}
+.tk-page .tk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--tk-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tk-muted);
+  font-size: 9px;
+  font-weight: 650;
+}
+.tk-page .tk-badge svg {
+  font-size: 11px;
+}
+.tk-page .tk-badge-strong {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tk-teal);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.tk-page .tk-badge-reserved {
+  display: inline-flex;
+}
+
+/* Facts */
+.tk-page .tk-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--tk-line);
+}
+.tk-page .tk-facts dt {
+  color: var(--tk-muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tk-page .tk-facts dd {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* QR stub */
+.tk-page .tk-ticket-stub {
+  position: relative;
+  flex: none;
+  display: grid;
+  flex-direction: column;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 10px 14px;
+  border-top: 2px dashed #b7cdcb;
+  background: #f1f7f0;
+}
+.tk-page .tk-admission {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--tk-teal-dark);
+}
+.tk-page .tk-ticket-qr {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  padding: 4px;
+  background: #fff;
+  line-height: 0;
+}
+.tk-page .tk-ticket-qr svg {
+  width: 56px;
+  height: 56px;
+}
+.tk-page .tk-stub-reference {
+  grid-column: 2;
+  grid-row: 2;
+  font: 11px monospace;
+  letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
+}
+
+/* Card footer */
+.tk-page .tk-card-actions {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid #e2ece5;
+  background: #f1f7f0;
+}
+.tk-page .tk-card-actions .MuiButton-root {
+  flex: 1 1 auto;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.tk-page .tk-primary.MuiButton-root {
+  background: var(--tk-teal);
+  color: #fff;
+  font-weight: 600;
+  text-transform: none;
+  box-shadow: none;
+}
+.tk-page .tk-primary.MuiButton-root:hover {
+  background: var(--tk-teal-dark);
+  box-shadow: none;
+}
+.tk-page .tk-secondary.MuiButton-root {
+  border-color: var(--tk-line);
+  color: var(--tk-ink);
+  font-weight: 600;
+  text-transform: none;
+}
+.tk-page .tk-secondary.MuiButton-root:hover {
+  border-color: var(--tk-teal);
+  background: var(--tk-tile);
+}
+
+/* ---------------------------------------------------------------- perk card */
+.tk-page .tk-card.tk-card-perk {
+  flex: 0 0 300px;
+  max-width: 300px;
+  height: var(--tk-perk-card-height);
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  border-top-color: #d6aa39;
+  background: #fffdf7;
+}
+.tk-page .tk-card.tk-card-perk .tk-card-actions {
+  border-top: 1px solid #ebe6d6;
+  background: #fffdf7;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.tk-perk-offer {
+  position: relative;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 14px 16px;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(120deg, #0f4f5c, #14707f);
+}
+.tk-perk-offer > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+}
+.tk-perk-offer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 34, 41, 0.15),
+    rgba(6, 34, 41, 0.86)
+  );
+}
+.tk-perk-offer > * {
+  position: relative;
+}
+.tk-perk-eyebrow {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #ffd889;
+}
+.tk-perk-partner {
+  font-size: 12px;
+  font-weight: 700;
+}
+.tk-perk-offer h3 {
+  margin: 2px 0 0;
+  font-family: 'League Spartan', 'Inter', sans-serif;
+  font-size: 19px;
+  line-height: 1.15;
+}
+.tk-perk-status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ffe9b0;
+  color: #7a5300;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.tk-perk-status[data-state='redeemed'] {
+  background: #d9f0e2;
+  color: #1f6b45;
+}
+.tk-perk-status[data-state='expired'] {
+  background: #efe6e2;
+  color: #8b4a37;
+}
+.tk-perk-redemption {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border-top: 2px dashed #e2ecec;
+  background: #fbfefd;
+  text-align: center;
+}
+.tk-perk-qr {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #e2ecec;
+}
+.tk-perk-qr svg {
+  display: block;
+  width: 104px;
+  height: 104px;
+}
+.tk-perk-valid {
+  font-size: 11px;
+  color: #52707a;
+}
+.tk-perk-redeemed-mark,
+.tk-perk-expired-note {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+}
+.tk-perk-redeemed-mark {
+  color: #1f6b45;
+}
+.tk-perk-redeemed-mark .MuiSvgIcon-root {
+  font-size: 34px;
+}
+.tk-perk-redeemed-mark strong {
+  font-size: 13px;
+}
+.tk-perk-redeemed-mark small,
+.tk-perk-expired-note small {
+  font-size: 10.5px;
+  color: #5c747d;
+}
+.tk-perk-expired-note {
+  color: #8b4a37;
+}
+.tk-perk-expired-note .MuiSvgIcon-root {
+  font-size: 30px;
+}
+.tk-perk-terms {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px 10px;
+  display: grid;
+  gap: 2px;
+}
+.tk-perk-terms li {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: #5c747d;
+}
+.tk-page .tk-card.tk-card-perk[data-state='expired'],
+.tk-page .tk-card.tk-card-perk[data-state='redeemed'] {
+  background: #f7f5f0;
+}
+.tk-page .tk-card.tk-card-perk[data-state='expired'] .tk-perk-offer > img {
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+.tk-page .tk-card.tk-card-perk[data-state='expired'] .tk-perk-offer::before {
+  background: linear-gradient(
+    180deg,
+    rgba(40, 38, 34, 0.35),
+    rgba(40, 38, 34, 0.9)
+  );
+}
+
+/* ------------------------------------------------------------- empty + load */
+.tk-page .tk-empty {
+  flex: 1 1 auto;
+  align-self: stretch;
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 16px;
+  border: 1px dashed #b3d4cd;
+  border-radius: 12px;
+  background: #ffffffde;
+  text-align: center;
+}
+.tk-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--tk-tile);
+  color: var(--tk-teal);
+}
+.tk-empty h3 {
+  margin: 6px 0 0;
+  font:
+    700 20px/1.2 'League Spartan',
+    'Segoe UI',
+    sans-serif;
+}
+.tk-empty p {
+  max-width: 42ch;
+  margin: 0 0 10px;
+  color: var(--tk-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.tk-skeleton-list {
+  display: grid;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* -------------------------------------------------------------- guide strip */
+.tk-wallet-guide {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.tk-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px 18px;
+  border: 1px solid #d9e7e6;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 24px -24px #0b2c3d59;
+}
+.tk-guide-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--tk-tile);
+  color: var(--tk-teal);
+}
+.tk-guide-icon svg {
+  font-size: 22px;
+}
+.tk-guide-item h3 {
+  margin: 0;
+  font:
+    700 13.5px/1.3 'Inter',
+    'Segoe UI',
+    sans-serif;
+}
+.tk-guide-item p {
+  margin: 3px 0 0;
+  color: var(--tk-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------- responsive */
+/* Short laptop windows: tighten the shelf and compress the guide strip. */
+@media (max-height: 830px) {
+  .tk-page {
+    --tk-ticket-card-height: 490px;
+    --tk-perk-card-height: 415px;
+  }
+  .tk-page .tk-card-media {
+    flex: 0 0 96px;
+    height: 96px;
+  }
+  .tk-page .tk-card-body {
+    padding: 12px 14px 8px;
+  }
+  .tk-page .tk-facts {
+    padding-top: 8px;
+    gap: 6px 10px;
+  }
+  .tk-wallet-guide {
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .tk-guide-item {
+    padding: 10px 13px;
+    gap: 9px;
+  }
+  .tk-guide-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .tk-guide-icon svg {
+    font-size: 19px;
+  }
+  .tk-guide-item h3 {
+    font-size: 12.5px;
+  }
+  .tk-guide-item p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+@media (max-height: 740px) {
+  .tk-page .tk-card-media {
+    flex: 0 0 76px;
+    height: 76px;
+  }
+  .tk-ticket-summary {
+    -webkit-line-clamp: 1;
+  }
+}
+
+@media (max-height: 900px) and (min-width: 600px) {
+  .tk-page .tk-card-actions .MuiButton-root {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .tk-wallet-heading {
+    justify-content: flex-start;
+  }
+  .tk-page .tk-wallet-heading .tk-wallet-tabs {
+    order: 3;
+  }
+}
+
+/* Below the wallet breakpoint the page scrolls normally. */
+@media (max-width: 900px) {
+  .tk-page {
+    height: auto;
+    min-height: calc(100dvh - 96px);
+    overflow: visible;
+  }
+  .tk-wallet-guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .tk-page {
+    padding: 12px;
+  }
+  .tk-page .tk-card {
+    flex: 0 0 min(340px, 85vw);
+    max-width: 340px;
+  }
+  .tk-wallet-title h1 {
+    font-size: 23px;
+  }
+}
